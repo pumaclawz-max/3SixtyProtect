@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {
   ArrowRight,
   ShieldCheck,
@@ -46,12 +47,15 @@ export function CoursePageTemplate({
         <div className={hasHeroImage ? 'relative isolate overflow-hidden' : 'relative'}>
           {hasHeroImage && (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={content.heroImage}
+              <Image
+                src={content.heroImage as string}
                 alt=""
                 aria-hidden
-                className="absolute inset-0 -z-20 h-full w-full select-none object-cover object-[72%_center] md:object-center"
+                fill
+                priority
+                sizes="100vw"
+                quality={70}
+                className="-z-20 select-none object-cover object-[72%_center] md:object-center"
                 draggable={false}
               />
               {/* Legibility scrim — darker on the left where the copy sits */}

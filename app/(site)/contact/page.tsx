@@ -11,7 +11,7 @@ import { getCourseTypes } from '@/lib/course-types';
 import { courseTypeLabel } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'Contact Us',
+  title: 'Contact Us: SIA Training Centre, London E14',
   description:
     'Get in touch with 3Sixty Protect about SIA Door Supervision and Close Protection training. Call, email or send an enquiry and our team will be happy to help.',
   alternates: { canonical: '/contact' },

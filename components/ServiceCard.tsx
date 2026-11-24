@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { ServiceIcon } from '@/components/ServiceIcon';
@@ -25,12 +26,14 @@ export function ServiceCard({
       {/* Image band across the top (square source → top-anchored so heads aren't cut) */}
       <div className="relative aspect-[4/3] overflow-hidden border-b border-ink-950 bg-ink-100">
         {service.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={service.image}
             alt=""
             aria-hidden
-            className={`absolute inset-0 h-full w-full select-none object-cover ${focusClass} grayscale transition-[filter,transform] duration-700 group-hover:scale-[1.04] group-hover:grayscale-[0.35]`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            quality={70}
+            className={` select-none object-cover ${focusClass} grayscale transition-[filter,transform] duration-700 group-hover:scale-[1.04] group-hover:grayscale-[0.35]`}
             draggable={false}
           />
         ) : (

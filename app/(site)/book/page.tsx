@@ -8,7 +8,7 @@ import { getPublicCourses } from '@/lib/courses';
 import { isStripeEnabled } from '@/lib/stripe';
 
 export const metadata: Metadata = {
-  title: 'Book a Course Online',
+  title: 'Book an SIA Course Online',
   description:
     'Book your SIA Door Supervision or Close Protection course online with 3Sixty Protect. Choose a date, enter your details and reserve your place in minutes.',
   alternates: { canonical: '/book' },

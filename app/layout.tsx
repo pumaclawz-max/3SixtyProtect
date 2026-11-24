@@ -30,20 +30,15 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name}: ${SITE.tagline}`,
-    template: `%s · ${SITE.name}`,
+    // Lead with what people search for; brand last. ~60 chars max.
+    default: 'SIA Training & Private Security Services London | 3Sixty Protect',
+    template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: [
-    'SIA Door Supervision training',
-    'Door Supervisor course',
-    'SIA Close Protection training',
-    'Close Protection course',
-    'security training',
-    'SIA training provider',
-    'security courses UK',
-  ],
   authors: [{ name: SITE.name }],
+  applicationName: SITE.name,
+  alternates: { canonical: '/' },
+  formatDetection: { telephone: true, email: true, address: true },
   openGraph: {
     type: 'website',
     locale: 'en_GB',
@@ -51,15 +46,25 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: '3Sixty Protect close protection officer escorting a client' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
+    images: ['/og-image.jpg'],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+  // Paste the token from Google Search Console / Bing Webmaster Tools into Vercel env vars.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 

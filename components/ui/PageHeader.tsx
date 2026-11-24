@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { Reveal } from './Reveal';
 
@@ -26,12 +27,15 @@ export function PageHeader({
     <section className="relative isolate overflow-hidden border-b border-ink-950 bg-background">
       {hasImage && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={image}
+          <Image
+            src={image as string}
             alt={imageAlt}
             aria-hidden={imageAlt ? undefined : true}
-            className="absolute inset-0 -z-20 h-full w-full select-none object-cover object-[72%_center] md:object-center"
+            fill
+            priority
+            sizes="100vw"
+            quality={70}
+            className="-z-20 select-none object-cover object-[72%_center] md:object-center"
             draggable={false}
           />
           {/* Legibility scrim — darker on the left where the copy sits */}

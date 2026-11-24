@@ -56,9 +56,10 @@ export function Footer() {
         {/* CTA band */}
         <div className="flex flex-col items-start justify-between gap-6 border-b border-ink-200 py-10 md:flex-row md:items-center md:py-12">
           <div className="max-w-xl">
-            <h2 className="text-balance font-heading uppercase tracking-tight text-headline-md text-ink-900">
+            {/* Not a heading: repeated on every page, it would dilute each page's outline. */}
+            <p className="text-balance font-heading uppercase tracking-tight text-headline-md text-ink-900">
               Ready to start your security career?
-            </h2>
+            </p>
             <p className="mt-3 text-lg leading-relaxed text-ink-500">
               Secure your place on an upcoming SIA course and get fully qualified
               with 3Sixty Protect.
@@ -167,6 +168,8 @@ export function Footer() {
             </Link>
             <Link
               href="/admin/login"
+              rel="nofollow"
+              prefetch={false}
               className="font-mono text-[12px] uppercase tracking-[0.05em] text-ink-400 transition-colors hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
             >
               Admin Login

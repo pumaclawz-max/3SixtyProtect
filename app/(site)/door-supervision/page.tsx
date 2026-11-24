@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/JsonLd';
+import { breadcrumbs, courseSchema } from '@/lib/structured-data';
 import { CoursePageTemplate } from '@/components/course/CoursePageTemplate';
 import { DOOR_SUPERVISION_CONTENT } from '@/lib/course-content';
 import { getPublicCourses } from '@/lib/courses';
@@ -7,9 +9,24 @@ export const metadata: Metadata = {
   title: DOOR_SUPERVISION_CONTENT.seo.title,
   description: DOOR_SUPERVISION_CONTENT.seo.description,
   alternates: { canonical: '/door-supervision' },
+  openGraph: { title: DOOR_SUPERVISION_CONTENT.seo.title, description: DOOR_SUPERVISION_CONTENT.seo.description, url: '/door-supervision' },
 };
 
 export default async function DoorSupervisionPage() {
   const courses = await getPublicCourses('door_supervision');
-  return <CoursePageTemplate content={DOOR_SUPERVISION_CONTENT} courses={courses} />;
+  return (
+    <>
+      <JsonLd
+        data={courseSchema({
+          name: 'SIA Level 2 Award for Door Supervisors',
+          description: DOOR_SUPERVISION_CONTENT.seo.description,
+          path: '/door-supervision',
+          image: DOOR_SUPERVISION_CONTENT.heroImage,
+          courses,
+        })}
+      />
+      <JsonLd data={breadcrumbs([{ name: 'Training', path: '/calendar' }, { name: 'SIA Level 2 Award for Door Supervisors', path: '/door-supervision' }])} />
+      <CoursePageTemplate content={DOOR_SUPERVISION_CONTENT} courses={courses} />
+    </>
+  );
 }

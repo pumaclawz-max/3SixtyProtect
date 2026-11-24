@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -33,11 +34,14 @@ export default async function HomePage() {
         {/* Hero — full-bleed image with the headline and copy overlaid in white */}
         <div className="relative isolate overflow-hidden">
           {/* Background image — fills the hero edge to edge */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/STERLINGONE.png"
             alt="A close protection officer escorting a client from a vehicle"
-            className="absolute inset-0 -z-20 h-full w-full select-none object-cover object-center"
+            fill
+            priority
+            sizes="100vw"
+            quality={70}
+            className="-z-20 select-none object-cover object-center"
             draggable={false}
           />
           {/* Legibility scrim — darkens the left so the white text stays readable;
@@ -65,9 +69,11 @@ export default async function HomePage() {
               </Reveal>
               <Reveal delay={120}>
                 <p className="mt-6 max-w-xl text-white/80 text-lg leading-relaxed">
-                  3Sixty Protect delivers professional security across six
-                  disciplines: from executive protection, risk consultancy and
-                  technical surveillance to industry-leading SIA training. One
+                  3Sixty Protect is a London-based private security company
+                  working across the UK in six disciplines: from executive
+                  protection, risk consultancy and technical surveillance to
+                  SIA Door Supervisor and Close Protection training at our
+                  London E14 training centre. One
                   accountable partner for those who cannot afford to get security
                   wrong.
                 </p>

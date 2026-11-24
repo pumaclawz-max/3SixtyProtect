@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/JsonLd';
+import { breadcrumbs } from '@/lib/structured-data';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionHeading } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
@@ -7,7 +9,7 @@ import { CtaBand } from '@/components/CtaBand';
 import { SERVICES } from '@/lib/services';
 
 export const metadata: Metadata = {
-  title: 'Security Services & SIA Training | 3Sixty Protect',
+  title: 'Private Security Services & SIA Training, London & UK',
   description:
     'A full-service UK private security company: executive protection, security risk consultancy, technical surveillance, manpower supply and private investigations, plus accredited SIA training, delivered by working operators.',
   alternates: { canonical: '/services' },
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
+      <JsonLd data={breadcrumbs([{ name: 'Services', path: '/services' }])} />
       {/* ───────────────────────── Hero ───────────────────────── */}
       <PageHeader
         eyebrow="Our Services"

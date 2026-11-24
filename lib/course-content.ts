@@ -131,7 +131,7 @@ export const DOOR_SUPERVISION_CONTENT: CoursePageContent = {
     ],
   },
   seo: {
-    title: 'SIA Door Supervision Training: Door Supervisor Course',
+    title: 'SIA Door Supervisor Course London: Level 2 Training',
     description:
       'Get qualified with our SIA Door Supervision training. The Level 2 Door Supervisor course covers conflict management, physical intervention and the law. Your route to an SIA licence.',
   },
@@ -258,7 +258,7 @@ export const CLOSE_PROTECTION_CONTENT: CoursePageContent = {
     ],
   },
   seo: {
-    title: 'SIA Close Protection Training: Close Protection Course',
+    title: 'SIA Close Protection Course London: Level 3 Training',
     description:
       'Train as a Close Protection Officer with our SIA Level 3 Close Protection course. Covering threat assessment, foot and vehicle drills and professional standards. Your route to a CP licence.',
   },
