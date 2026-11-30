@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -23,6 +24,12 @@ import { CtaBand } from '@/components/CtaBand';
 import { SERVICES } from '@/lib/services';
 import { getUpcomingCourses } from '@/lib/courses';
 import { COURSE_TYPE_META } from '@/lib/constants';
+
+// The canonical lives here, not in the root layout: a layout-level canonical is
+// inherited by every page that doesn't set its own (404s, /book/success, admin).
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function HomePage() {
   const upcoming = await getUpcomingCourses(3);

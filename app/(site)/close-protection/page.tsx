@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbs, courseSchema } from '@/lib/structured-data';
 import { CoursePageTemplate } from '@/components/course/CoursePageTemplate';
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: CLOSE_PROTECTION_CONTENT.seo.title,
   description: CLOSE_PROTECTION_CONTENT.seo.description,
   alternates: { canonical: '/close-protection' },
-  openGraph: { title: CLOSE_PROTECTION_CONTENT.seo.title, description: CLOSE_PROTECTION_CONTENT.seo.description, url: '/close-protection' },
+  ...socialMeta({ title: CLOSE_PROTECTION_CONTENT.seo.title, description: CLOSE_PROTECTION_CONTENT.seo.description, path: '/close-protection' }),
 };
 
 export default async function CloseProtectionPage() {

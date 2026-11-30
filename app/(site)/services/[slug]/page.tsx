@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { ServicePageTemplate } from '@/components/service/ServicePageTemplate';
 import { DETAIL_SERVICES, getDetailService } from '@/lib/services';
 import { JsonLd } from '@/components/JsonLd';
@@ -25,7 +26,7 @@ export async function generateMetadata(
     title: `${s.name} Services, London & UK`,
     description,
     alternates: { canonical: '/services/' + s.slug },
-    openGraph: { title: `${s.name} | 3Sixty Protect`, description, url: '/services/' + s.slug },
+    ...socialMeta({ title: `${s.name} | 3Sixty Protect`, description, path: '/services/' + s.slug }),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbs } from '@/lib/structured-data';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -13,6 +14,11 @@ export const metadata: Metadata = {
   description:
     'A full-service UK private security company: executive protection, security risk consultancy, technical surveillance, manpower supply and private investigations, plus accredited SIA training, delivered by working operators.',
   alternates: { canonical: '/services' },
+  ...socialMeta({
+    title: 'Private Security Services & SIA Training, London & UK',
+    description: 'A full-service UK private security company: executive protection, security risk consultancy, technical surveillance, manpower supply and private investigations, plus accredited SIA training, delivered by working operators.',
+    path: '/services',
+  }),
 };
 
 export default function ServicesPage() {

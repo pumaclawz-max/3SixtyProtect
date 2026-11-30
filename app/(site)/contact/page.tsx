@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { Mail, Phone, MapPin, Clock, ArrowRight } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FixedLines } from '@/components/ui/FixedLines';
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
   description:
     'Get in touch with 3Sixty Protect about SIA Door Supervision and Close Protection training. Call, email or send an enquiry and our team will be happy to help.',
   alternates: { canonical: '/contact' },
+  ...socialMeta({
+    title: 'Contact Us: SIA Training Centre, London E14',
+    description: 'Get in touch with 3Sixty Protect about SIA Door Supervision and Close Protection training. Call, email or send an enquiry and our team will be happy to help.',
+    path: '/contact',
+  }),
 };
 
 // Training centre map. The address string is resolved by Google rather than

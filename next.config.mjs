@@ -25,6 +25,8 @@ const nextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Components request quality={70}; Next 16 rejects qualities not listed here.
+    qualities: [70, 75],
     deviceSizes: [640, 828, 1080, 1280, 1600, 1920],
     minimumCacheTTL: 2678400,
     remotePatterns: [

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Hanken_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import { SITE } from '@/lib/constants';
+import { OG_IMAGE } from '@/lib/seo';
 import './globals.css';
 
 // Display face — sharp, geometric authority for headings
@@ -37,7 +38,6 @@ export const metadata: Metadata = {
   description: SITE.description,
   authors: [{ name: SITE.name }],
   applicationName: SITE.name,
-  alternates: { canonical: '/' },
   formatDetection: { telephone: true, email: true, address: true },
   openGraph: {
     type: 'website',
@@ -46,13 +46,13 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: '3Sixty Protect close protection officer escorting a client' }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE.name}: ${SITE.tagline}`,
     description: SITE.description,
-    images: ['/og-image.jpg'],
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,

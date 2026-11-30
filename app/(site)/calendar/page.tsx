@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FixedLines } from '@/components/ui/FixedLines';
 import { CalendarView } from '@/components/calendar/CalendarView';
@@ -9,6 +10,11 @@ export const metadata: Metadata = {
   description:
     'View all upcoming 3Sixty Protect training dates. Filter SIA Door Supervision and Close Protection courses by type, see locations, prices and availability, and book online.',
   alternates: { canonical: '/calendar' },
+  ...socialMeta({
+    title: 'Training Calendar: Upcoming SIA Courses',
+    description: 'View all upcoming 3Sixty Protect training dates. Filter SIA Door Supervision and Close Protection courses by type, see locations, prices and availability, and book online.',
+    path: '/calendar',
+  }),
 };
 
 

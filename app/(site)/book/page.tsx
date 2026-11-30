@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { CalendarX } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FixedLines } from '@/components/ui/FixedLines';
@@ -12,6 +13,11 @@ export const metadata: Metadata = {
   description:
     'Book your SIA Door Supervision or Close Protection course online with 3Sixty Protect. Choose a date, enter your details and reserve your place in minutes.',
   alternates: { canonical: '/book' },
+  ...socialMeta({
+    title: 'Book an SIA Course Online',
+    description: 'Book your SIA Door Supervision or Close Protection course online with 3Sixty Protect. Choose a date, enter your details and reserve your place in minutes.',
+    path: '/book',
+  }),
 };
 
 export default async function BookPage(

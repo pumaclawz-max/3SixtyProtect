@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbs, courseSchema } from '@/lib/structured-data';
 import { CoursePageTemplate } from '@/components/course/CoursePageTemplate';
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: DOOR_SUPERVISION_CONTENT.seo.title,
   description: DOOR_SUPERVISION_CONTENT.seo.description,
   alternates: { canonical: '/door-supervision' },
-  openGraph: { title: DOOR_SUPERVISION_CONTENT.seo.title, description: DOOR_SUPERVISION_CONTENT.seo.description, url: '/door-supervision' },
+  ...socialMeta({ title: DOOR_SUPERVISION_CONTENT.seo.title, description: DOOR_SUPERVISION_CONTENT.seo.description, path: '/door-supervision' }),
 };
 
 export default async function DoorSupervisionPage() {

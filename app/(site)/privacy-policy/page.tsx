@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FixedLines } from '@/components/ui/FixedLines';
@@ -8,6 +9,11 @@ export const metadata: Metadata = {
   description:
     'How 3Sixty Protect Ltd collects, uses, shares and protects your personal data, and your rights under UK GDPR.',
   alternates: { canonical: '/privacy-policy' },
+  ...socialMeta({
+    title: 'Privacy Policy',
+    description: 'How 3Sixty Protect Ltd collects, uses, shares and protects your personal data, and your rights under UK GDPR.',
+    path: '/privacy-policy',
+  }),
 };
 
 /* ── Small presentational helpers ─────────────────────────────── */

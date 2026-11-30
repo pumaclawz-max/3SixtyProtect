@@ -3,6 +3,7 @@ import type { Course } from '@/lib/types';
 import type { Service } from '@/lib/services';
 
 const BASE = SITE.url.replace(/\/$/, '');
+const PHONE = SITE.phoneHref.replace(/^tel:/, '');
 export const abs = (path: string) => (path.startsWith('http') ? path : `${BASE}${path}`);
 
 export const ORG_ID = `${BASE}/#organization`;
@@ -24,7 +25,7 @@ export function siteGraph(services: Service[]) {
         image: abs('/og-image.jpg'),
         description: SITE.description,
         email: SITE.email,
-        telephone: '+442039897024',
+        telephone: PHONE,
         foundingDate: '2015-01-13',
         address: {
           '@type': 'PostalAddress',
@@ -59,7 +60,7 @@ export function siteGraph(services: Service[]) {
         parentOrganization: { '@id': ORG_ID },
         url: abs('/contact'),
         image: abs('/og-image.jpg'),
-        telephone: '+442039897024',
+        telephone: PHONE,
         email: SITE.email,
         priceRange: '££',
         address: {

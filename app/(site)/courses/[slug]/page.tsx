@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { socialMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { CourseOverviewTemplate } from '@/components/course/CourseOverviewTemplate';
 import { COURSE_OVERVIEWS, getCourseOverviewBySlug } from '@/lib/course-overviews';
@@ -24,7 +25,7 @@ export async function generateMetadata(
     title: overview.seo.title,
     description: overview.seo.description,
     alternates: { canonical: `/courses/${overview.slug}` },
-    openGraph: { title: overview.seo.title, description: overview.seo.description, url: `/courses/${overview.slug}` },
+    ...socialMeta({ title: overview.seo.title, description: overview.seo.description, path: `/courses/${overview.slug}` }),
   };
 }
 
