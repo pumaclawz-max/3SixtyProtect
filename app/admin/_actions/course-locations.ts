@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { canManage } from '@/lib/auth';
+import { hasCapability } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isServiceRoleConfigured, isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
@@ -24,7 +24,7 @@ const nameSchema = z.string().trim().min(2, 'Enter a location, e.g. “London, E
 
 async function guard(): Promise<string | null> {
   if (!isSupabaseConfigured()) return 'Connect Supabase to manage locations.';
-  if (!(await canManage())) return 'You are not authorised to do that.';
+  if (!(await hasCapability('courses.manage'))) return 'You are not authorised to do that.';
   return null;
 }
 

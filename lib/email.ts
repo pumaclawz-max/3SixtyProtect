@@ -3,7 +3,7 @@ import 'server-only';
 import { SITE } from './constants';
 
 /**
- * Staff notification emails, sent through Resend (added to the Vercel project
+ * Staff notification and customer emails, sent through Resend (added to the Vercel project
  * from the Vercel Marketplace, which sets RESEND_API_KEY).
  *
  *  RESEND_API_KEY             required; without it emails are skipped
@@ -32,7 +32,20 @@ function adminUrl(path: string): string {
 }
 
 /** A simple label/value email that reads well in any mail client. */
-function renderHtml(heading: string, rows: [string, string][], link: { label: string; href: string }): string {
+function renderParagraphs(paragraphs: string[] | undefined): string {
+  if (!paragraphs?.length) return '';
+  return `<div style="padding:16px 24px 0">${paragraphs
+    .map((p) => `<p style="margin:0 0 12px;color:#1c1b1b;font:15px/1.6 Arial,sans-serif;white-space:pre-line">${escapeHtml(p)}</p>`)
+    .join('')}</div>`;
+}
+
+function renderHtml(
+  heading: string,
+  rows: [string, string][],
+  link: { label: string; href: string },
+  intro?: string[],
+  outro?: string[],
+): string {
   const body = rows
     .map(
       ([label, value]) => `
@@ -46,7 +59,9 @@ function renderHtml(heading: string, rows: [string, string][], link: { label: st
 <html><body style="margin:0;padding:24px;background:#fcf9f8">
   <div style="max-width:600px;margin:0 auto;border:1px solid #1c1b1b;background:#ffffff">
     <div style="padding:20px 24px;background:#0b0b0b;color:#ffffff;font:bold 18px/1.3 Arial,sans-serif;text-transform:uppercase">${escapeHtml(heading)}</div>
+    ${renderParagraphs(intro)}
     <div style="padding:16px 24px"><table style="border-collapse:collapse;width:100%">${body}</table></div>
+    ${renderParagraphs(outro)}
     <div style="padding:0 24px 24px">
       <a href="${escapeHtml(link.href)}" style="display:inline-block;padding:10px 16px;background:#0b0b0b;color:#ffffff;text-decoration:none;font:12px monospace;text-transform:uppercase;letter-spacing:.05em">${escapeHtml(link.label)}</a>
     </div>
@@ -54,19 +69,55 @@ function renderHtml(heading: string, rows: [string, string][], link: { label: st
 </body></html>`;
 }
 
-function renderText(heading: string, rows: [string, string][], link: { label: string; href: string }): string {
-  return [heading, '', ...rows.map(([label, value]) => `${label}: ${value}`), '', `${link.label}: ${link.href}`].join('\n');
+function renderText(
+  heading: string,
+  rows: [string, string][],
+  link: { label: string; href: string },
+  intro: string[] = [],
+  outro: string[] = [],
+): string {
+  return [
+    heading,
+    '',
+    ...intro.flatMap((p) => [p, '']),
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    '',
+    ...outro.flatMap((p) => [p, '']),
+    `${link.label}: ${link.href}`,
+  ].join('\n');
 }
 
-async function sendStaffEmail(opts: {
+interface EmailContent {
   subject: string;
   heading: string;
   rows: [string, string][];
   link: { label: string; href: string };
   replyTo?: string;
-}): Promise<void> {
+  /** Plain paragraphs shown above the table (customer emails). */
+  intro?: string[];
+  /** Plain paragraphs shown below the table (customer emails). */
+  outro?: string[];
+}
+
+function staffRecipients(): string[] {
+  return (process.env.CONTACT_NOTIFICATION_EMAIL || SITE.email).split(',').map((s) => s.trim());
+}
+
+function sendStaffEmail(opts: EmailContent): Promise<boolean> {
+  return sendEmail(staffRecipients(), opts);
+}
+
+/**
+ * Email a customer. Replies go to the office inbox. Returns true when Resend
+ * accepted the message, so callers can record that it was sent.
+ */
+export function sendCustomerEmail(to: string, opts: EmailContent): Promise<boolean> {
+  return sendEmail([to], { replyTo: staffRecipients()[0], ...opts });
+}
+
+async function sendEmail(to: string[], opts: EmailContent): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
+  if (!apiKey) return false;
 
   const rows = opts.rows.filter(([, value]) => value.trim() !== '');
   try {
@@ -75,29 +126,34 @@ async function sendStaffEmail(opts: {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || `${SITE.name} <onboarding@resend.dev>`,
-        to: (process.env.CONTACT_NOTIFICATION_EMAIL || SITE.email).split(',').map((s) => s.trim()),
+        to,
         reply_to: opts.replyTo,
         subject: opts.subject,
-        html: renderHtml(opts.heading, rows, opts.link),
-        text: renderText(opts.heading, rows, opts.link),
+        html: renderHtml(opts.heading, rows, opts.link, opts.intro, opts.outro),
+        text: renderText(opts.heading, rows, opts.link, opts.intro, opts.outro),
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) console.error('[email] send failed:', res.status, await res.text());
+    if (!res.ok) {
+      console.error('[email] send failed:', res.status, await res.text());
+      return false;
+    }
+    return true;
   } catch (err) {
     // An email problem must never stop an enquiry or booking going through.
     console.error('[email] send failed:', err);
+    return false;
   }
 }
 
-export function notifyNewEnquiry(e: {
+export async function notifyNewEnquiry(e: {
   name: string;
   email: string;
   phone?: string | null;
   typeLabel: string;
   message: string;
 }): Promise<void> {
-  return sendStaffEmail({
+  await sendStaffEmail({
     subject: `New enquiry: ${e.typeLabel} from ${e.name}`,
     heading: 'New website enquiry',
     rows: [
@@ -112,7 +168,7 @@ export function notifyNewEnquiry(e: {
   });
 }
 
-export function notifyNewBooking(b: {
+export async function notifyNewBooking(b: {
   reference: string;
   name: string;
   email: string;
@@ -122,7 +178,7 @@ export function notifyNewBooking(b: {
   location: string;
   message?: string | null;
 }): Promise<void> {
-  return sendStaffEmail({
+  await sendStaffEmail({
     subject: `New booking ${b.reference}: ${b.courseTitle}`,
     heading: 'New course booking',
     rows: [

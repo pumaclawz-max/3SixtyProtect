@@ -6,7 +6,7 @@ import { FixedLines } from '@/components/ui/FixedLines';
 import { BookingForm } from '@/components/booking/BookingForm';
 import { Button } from '@/components/ui/Button';
 import { getPublicCourses } from '@/lib/courses';
-import { isStripeEnabled } from '@/lib/stripe';
+import { isStripeEnabled, paymentMethodsLabel } from '@/lib/stripe';
 
 export const metadata: Metadata = {
   title: 'Book an SIA Course Online',
@@ -28,9 +28,10 @@ export default async function BookPage(
   const searchParams = await props.searchParams;
   const courses = await getPublicCourses();
   const paymentEnabled = isStripeEnabled();
+  const methods = paymentMethodsLabel();
   const assurances = [
     'Takes 3 minutes',
-    paymentEnabled ? 'Secure card payment by Stripe' : 'No payment taken now',
+    paymentEnabled ? (methods === 'card' ? 'Secure card payment by Stripe' : 'Secure payment by Stripe') : 'No payment taken now',
     paymentEnabled ? 'Place confirmed instantly' : 'Team confirms by email',
   ];
 
@@ -66,6 +67,7 @@ export default async function BookPage(
               courses={courses}
               initialCourseId={searchParams.course}
               paymentEnabled={paymentEnabled}
+              paymentMethods={methods}
             />
           ) : (
             <div className="mx-auto flex max-w-xl flex-col items-center border border-ink-950 bg-background px-6 py-16 text-center">

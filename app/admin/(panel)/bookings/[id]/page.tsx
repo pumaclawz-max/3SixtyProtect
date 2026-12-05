@@ -16,8 +16,11 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { BookingStatusControl } from '@/components/admin/BookingStatusControl';
+import { RefundBookingForm } from '@/components/admin/RefundBookingForm';
 import { BookingStatusBadge } from '@/components/admin/StatusBadge';
 import { getBookingByIdAdmin } from '@/lib/bookings';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView, hasCapability } from '@/lib/auth';
 import { courseShortType } from '@/lib/constants';
 import { PAYMENT_STATUS_META } from '@/lib/payments';
 import { withTypeLabels } from '@/lib/course-types';
@@ -91,7 +94,9 @@ async function linkedScreenings(bookingId: string): Promise<LinkedScreening[]> {
 
 export default async function BookingDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
+  if (!(await canView('bookings.view'))) return <NoAccess what="bookings" />;
   const booking = await getBookingByIdAdmin(params.id);
+  const [canEdit, canRefund] = await Promise.all([hasCapability('bookings.manage'), hasCapability('bookings.refund')]);
   if (!booking) notFound();
 
   const course = booking.course ? (await withTypeLabels([booking.course]))[0] : null;
@@ -99,6 +104,10 @@ export default async function BookingDetailPage(props: { params: Promise<{ id: s
   const payment = PAYMENT_STATUS_META[booking.payment_status ?? 'unpaid'];
   const paid = booking.amount_paid ?? (booking.payment_status === 'deposit_paid' ? booking.deposit_amount ?? null : null);
   const balance = course ? Math.max(0, course.price - (paid ?? 0)) : null;
+  const refundable =
+    booking.stripe_session_id && ['paid', 'deposit_paid', 'partially_refunded'].includes(booking.payment_status ?? '')
+      ? Math.max(0, Math.round(((booking.amount_paid ?? 0) - (booking.refunded_amount ?? 0)) * 100) / 100)
+      : 0;
   const address = [booking.address_line_1, booking.address_line_2, booking.town, booking.postcode].filter(Boolean);
   const age = (() => {
     if (!booking.date_of_birth) return null;
@@ -136,7 +145,11 @@ export default async function BookingDetailPage(props: { params: Promise<{ id: s
         </div>
         <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
           <span className="font-mono text-[10px] uppercase tracking-[0.05em] text-ink-500">Booking status</span>
-          <BookingStatusControl id={booking.id} status={booking.booking_status} />
+          {canEdit ? (
+            <BookingStatusControl id={booking.id} status={booking.booking_status} />
+          ) : (
+            <BookingStatusBadge status={booking.booking_status} />
+          )}
         </div>
       </div>
 
@@ -227,12 +240,23 @@ export default async function BookingDetailPage(props: { params: Promise<{ id: s
             <Row label="Amount paid">{paid !== null ? formatPrice(paid) : '–'}</Row>
             {booking.paid_at ? <Row label="Paid on">{formatDateTime(booking.paid_at)}</Row> : null}
             {balance !== null && balance > 0 && paid !== null ? <Row label="Balance due">{formatPrice(balance)}</Row> : null}
+            {booking.refunded_amount ? (
+              <Row label="Refunded">
+                {formatPrice(Number(booking.refunded_amount))}
+                {booking.refunded_at ? ` on ${formatDateTime(booking.refunded_at)}` : ''}
+              </Row>
+            ) : null}
             {booking.stripe_session_id ? (
               <Row label="Stripe session">
                 <span className="block break-all font-mono text-xs text-ink-600">{booking.stripe_session_id}</span>
               </Row>
             ) : null}
           </dl>
+          {canRefund && refundable > 0 ? (
+            <div className="mt-5 border-t border-ink-200 pt-4">
+              <RefundBookingForm id={booking.id} refundable={refundable} />
+            </div>
+          ) : null}
         </Panel>
 
         <Panel title="Message from the customer" icon={MessageSquare}>

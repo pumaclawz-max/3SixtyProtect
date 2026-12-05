@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { canManage } from '@/lib/auth';
+import { hasCapability } from '@/lib/auth';
 import { BUILT_IN_COURSE_TYPES } from '@/lib/constants';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isServiceRoleConfigured, isSupabaseConfigured } from '@/lib/supabase/config';
@@ -37,7 +37,7 @@ function keyFrom(label: string): string {
 
 async function guard(): Promise<string | null> {
   if (!isSupabaseConfigured()) return 'Connect Supabase to manage course types.';
-  if (!(await canManage())) return 'You are not authorised to do that.';
+  if (!(await hasCapability('courses.manage'))) return 'You are not authorised to do that.';
   return null;
 }
 

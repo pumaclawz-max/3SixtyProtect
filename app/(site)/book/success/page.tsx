@@ -120,9 +120,9 @@ export default async function BookingSuccessPage(
                 <div className="mt-6 flex items-start gap-3 border border-ink-950 p-4 text-sm text-ink-800">
                   <CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-ink-500" />
                   <p>
-                    Stripe has emailed your payment receipt. Our team will send your
-                    joining instructions, including what to bring, before the course
-                    start date.
+                    We’ve emailed your booking confirmation with joining instructions
+                    and what to bring. Your payment receipt comes separately. If you
+                    can’t see either, check your spam folder or get in touch.
                   </p>
                 </div>
 

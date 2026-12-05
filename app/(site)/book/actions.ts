@@ -33,6 +33,14 @@ function reference(): string {
   return `3SP-${id}`;
 }
 
+/**
+ * The database refuses a booking when the last space has gone
+ * (supabase/booking-capacity.sql raises 'course_full').
+ */
+function isCourseFull(error: { code?: string; message?: string } | null | undefined): boolean {
+  return Boolean(error && error.code === 'P0001' && /course_full/.test(error.message ?? ''));
+}
+
 function siteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
@@ -91,13 +99,17 @@ export async function createBookingAction(
 
   const courseMeta = { course_title: course.title, course_date: course.start_date };
 
-  if (course.status === 'fully_booked' || course.available_spaces <= 0) {
+  const fullyBooked = async (): Promise<BookingFormState> => {
     await attempt('fully_booked', courseMeta);
     return {
       status: 'error',
       message: 'Sorry, this course is now fully booked. Please choose another date.',
       errors: { course_id: 'This date is fully booked' },
     };
+  };
+
+  if (course.status === 'fully_booked' || course.available_spaces <= 0) {
+    return fullyBooked();
   }
 
   // SIA licences are only issued to people aged 18 or over.
@@ -143,6 +155,11 @@ export async function createBookingAction(
   if (!isSupabaseConfigured()) {
     return { status: 'success', reference: ref, summary };
   }
+
+  // Set while a booking row holds a course space but has no checkout session
+  // yet, so an unexpected failure can give the space back.
+  let heldBookingId: string | null = null;
+  let releaseHeld: (() => Promise<unknown>) | null = null;
 
   try {
     // Trusted (service-role) client can read back the inserted id (needed to
@@ -195,7 +212,11 @@ export async function createBookingAction(
 
     if (takePayment) {
       const { data: inserted, error } = await insertBooking();
+      if (isCourseFull(error)) return await fullyBooked();
       if (error || !inserted) throw error ?? new Error('Booking insert returned no id');
+      heldBookingId = inserted.id;
+      releaseHeld = async () =>
+        supabase.from('bookings').update({ booking_status: 'cancelled', payment_status: 'expired' }).eq('id', inserted.id);
       await notify();
 
       const session = await createCheckoutSession({
@@ -212,6 +233,9 @@ export async function createBookingAction(
       });
 
       if (!session) {
+        // Give the held space back so a failed checkout doesn't block the date.
+        heldBookingId = null;
+        await releaseHeld();
         await attempt('error', { ...courseMeta, reference: ref, stage: 'stripe' });
         return {
           status: 'error',
@@ -221,6 +245,8 @@ export async function createBookingAction(
 
       // Record the session id for reconciliation.
       await supabase.from('bookings').update({ stripe_session_id: session.id }).eq('id', inserted.id);
+      // From here the session's expiry webhook releases the space if unpaid.
+      heldBookingId = null;
       await attempt('checkout', { ...courseMeta, reference: ref, amount: course.price });
 
       return { status: 'redirect', url: session.url, reference: ref };
@@ -228,6 +254,7 @@ export async function createBookingAction(
 
     // Request-only path (Stripe not configured).
     const { error } = await insertBooking();
+    if (isCourseFull(error)) return await fullyBooked();
     if (error) throw error;
     await notify();
     await attempt('requested', { ...courseMeta, reference: ref });
@@ -235,6 +262,9 @@ export async function createBookingAction(
     return { status: 'success', reference: ref, summary };
   } catch (err) {
     console.error('[book] createBookingAction failed:', err);
+    if (heldBookingId && releaseHeld) {
+      await releaseHeld().catch((releaseErr) => console.error('[book] could not release held space:', releaseErr));
+    }
     await attempt('error', { ...courseMeta, reference: ref });
     return {
       status: 'error',

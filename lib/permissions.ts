@@ -13,6 +13,7 @@ export type AdminRole =
   | 'vetting_admin'
   | 'vetting_reviewer'
   | 'manager'
+  | 'trainer'
   | 'standard';
 
 export type Capability =
@@ -20,9 +21,13 @@ export type Capability =
   | 'screening.manage' // create cases, add and edit screening records
   | 'screening.review' // record a final review decision
   | 'screening.evidence' // open / upload sensitive evidence files
-  | 'screening.reopen'; // reopen a completed case
+  | 'screening.reopen' // reopen a completed case
+  | 'courses.manage' // create and edit courses, dates, prices, spaces, types and locations
+  | 'bookings.view' // see bookings and delegates' personal details
+  | 'bookings.manage' // change a booking's status, cancel without refund
+  | 'bookings.refund'; // cancel a paid booking and refund it through Stripe
 
-export const ALL_CAPABILITIES: Capability[] = [
+export const SCREENING_CAPABILITIES: Capability[] = [
   'screening.view',
   'screening.manage',
   'screening.review',
@@ -30,14 +35,27 @@ export const ALL_CAPABILITIES: Capability[] = [
   'screening.reopen',
 ];
 
+export const BOOKING_CAPABILITIES: Capability[] = [
+  'courses.manage',
+  'bookings.view',
+  'bookings.manage',
+  'bookings.refund',
+];
+
+export const ALL_CAPABILITIES: Capability[] = [...BOOKING_CAPABILITIES, ...SCREENING_CAPABILITIES];
+
 const ROLE_CAPABILITIES: Record<AdminRole, Capability[]> = {
   super_admin: ALL_CAPABILITIES,
   admin: ALL_CAPABILITIES,
   vetting_admin: ['screening.view', 'screening.manage', 'screening.evidence'],
   vetting_reviewer: ['screening.view', 'screening.review', 'screening.evidence', 'screening.reopen'],
-  // Managers see status and progress but not the sensitive documents.
-  manager: ['screening.view'],
-  standard: [],
+  // Managers run the training side and see screening progress, but not the
+  // sensitive screening documents.
+  manager: ['courses.manage', 'bookings.view', 'bookings.manage', 'bookings.refund', 'screening.view'],
+  // Trainers see who is booked on their courses but can't change anything.
+  trainer: ['bookings.view'],
+  // Office staff run courses and bookings but can't issue refunds.
+  standard: ['courses.manage', 'bookings.view', 'bookings.manage'],
 };
 
 export const ROLE_LABELS: Record<AdminRole, string> = {
@@ -46,6 +64,7 @@ export const ROLE_LABELS: Record<AdminRole, string> = {
   vetting_admin: 'Vetting administrator',
   vetting_reviewer: 'Vetting reviewer',
   manager: 'Manager',
+  trainer: 'Trainer',
   standard: 'Standard admin user',
 };
 

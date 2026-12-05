@@ -43,10 +43,13 @@ export function BookingForm({
   courses,
   initialCourseId,
   paymentEnabled = false,
+  paymentMethods = 'card',
 }: {
   courses: Course[];
   initialCourseId?: string;
   paymentEnabled?: boolean;
+  /** e.g. "card, Apple Pay, Google Pay or Klarna" */
+  paymentMethods?: string;
 }) {
   const [state, formAction] = useActionState(createBookingAction, initialState);
   const today = new Date().toISOString().slice(0, 10);
@@ -335,9 +338,9 @@ export function BookingForm({
             <ol className="mt-4 space-y-3 text-sm text-ink-800">
               {(paymentEnabled
                 ? [
-                    'Pay securely by card on Stripe’s checkout page.',
+                    `Pay securely by ${paymentMethods} on Stripe’s checkout page.`,
                     'Your place is confirmed and a receipt is emailed to you.',
-                    'We send joining instructions and what to bring.',
+                    'We email your joining instructions and what to bring.',
                   ]
                 : [
                     'We receive your booking instantly.',

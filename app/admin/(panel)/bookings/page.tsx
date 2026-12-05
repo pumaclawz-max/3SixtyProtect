@@ -11,6 +11,8 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { BookingStatusControl } from '@/components/admin/BookingStatusControl';
 import { getAllBookingsAdmin } from '@/lib/bookings';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView, hasCapability } from '@/lib/auth';
 import { courseTypeShortLabel } from '@/lib/constants';
 import { PAYMENT_STATUS_META } from '@/lib/payments';
 import { getCourseTypes } from '@/lib/course-types';
@@ -20,7 +22,12 @@ export const metadata = { title: 'Bookings' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminBookingsPage() {
-  const [bookings, courseTypes] = await Promise.all([getAllBookingsAdmin(), getCourseTypes()]);
+  if (!(await canView('bookings.view'))) return <NoAccess what="bookings" />;
+  const [bookings, courseTypes, canEdit] = await Promise.all([
+    getAllBookingsAdmin(),
+    getCourseTypes(),
+    hasCapability('bookings.manage'),
+  ]);
 
   const counts = {
     new: bookings.filter((b) => b.booking_status === 'new').length,
@@ -90,7 +97,7 @@ export default async function AdminBookingsPage() {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <BookingStatusControl id={b.id} status={b.booking_status} />
+                  {canEdit ? <BookingStatusControl id={b.id} status={b.booking_status} /> : null}
                   <Link
                     href={`/admin/bookings/${b.id}`}
                     className="inline-flex h-9 items-center gap-1.5 border border-ink-950 px-3 font-mono text-[11px] uppercase tracking-[0.05em] text-ink-950 transition-colors hover:bg-ink-950 hover:text-white"
