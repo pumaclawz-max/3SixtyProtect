@@ -137,3 +137,94 @@ create trigger bookings_apply_to_course
 --   from (select course_id, count(*) as taken from bookings
 --          where booking_status <> 'cancelled' group by course_id) n
 --  where n.course_id = c.id and c.start_date >= current_date;
+
+-- ════════════════════════════════════════════════════════════════════
+-- Role permissions enforced by the database, not just the app
+--
+-- Before this, every admin_users row (any role) could write courses and
+-- bookings directly through the Supabase API, so a read-only role such as
+-- Trainer could bypass the app's checks. These policies mirror
+-- lib/permissions.ts: keep the two in step when roles change.
+-- The app's server actions use the service-role key, which bypasses RLS, so
+-- they are unaffected.
+-- ════════════════════════════════════════════════════════════════════
+
+-- Needs admin_users.permissions (added by screening.sql); add it if missing.
+alter table admin_users add column if not exists permissions text[] not null default '{}';
+
+create or replace function admin_has_capability(cap text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1
+      from admin_users a
+     where a.id = auth.uid()
+       and (
+         cap = any (a.permissions)
+         or a.role in ('admin', 'super_admin')
+         or (a.role = 'manager'  and cap in ('courses.manage', 'bookings.view', 'bookings.manage', 'bookings.refund', 'screening.view'))
+         or (a.role = 'standard' and cap in ('courses.manage', 'bookings.view', 'bookings.manage'))
+         or (a.role = 'trainer'  and cap in ('bookings.view'))
+         or (a.role = 'vetting_admin'    and cap in ('screening.view', 'screening.manage', 'screening.evidence'))
+         or (a.role = 'vetting_reviewer' and cap in ('screening.view', 'screening.review', 'screening.evidence', 'screening.reopen'))
+       )
+  );
+$$;
+revoke execute on function admin_has_capability(text) from public;
+do $$ begin
+  revoke execute on function admin_has_capability(text) from anon;
+  grant execute on function admin_has_capability(text) to authenticated;
+exception when undefined_object then null; end $$;
+
+-- courses: any admin may read (drafts included); only courses.manage may write.
+drop policy if exists "courses admin all" on courses;
+drop policy if exists "courses admin read" on courses;
+create policy "courses admin read" on courses
+  for select using (is_admin());
+drop policy if exists "courses admin write" on courses;
+create policy "courses admin write" on courses
+  for all using (admin_has_capability('courses.manage')) with check (admin_has_capability('courses.manage'));
+
+-- course types and locations follow courses.
+do $$ begin
+  drop policy if exists "course_types admin all" on course_types;
+  create policy "course_types admin all" on course_types
+    for all using (admin_has_capability('courses.manage')) with check (admin_has_capability('courses.manage'));
+exception when undefined_table then null; end $$;
+do $$ begin
+  drop policy if exists "course_locations admin all" on course_locations;
+  create policy "course_locations admin all" on course_locations
+    for all using (admin_has_capability('courses.manage')) with check (admin_has_capability('courses.manage'));
+exception when undefined_table then null; end $$;
+
+-- bookings: read needs bookings.view; change needs bookings.manage.
+drop policy if exists "bookings admin read" on bookings;
+create policy "bookings admin read" on bookings
+  for select using (admin_has_capability('bookings.view'));
+drop policy if exists "bookings admin update" on bookings;
+create policy "bookings admin update" on bookings
+  for update using (admin_has_capability('bookings.manage')) with check (admin_has_capability('bookings.manage'));
+drop policy if exists "bookings admin delete" on bookings;
+create policy "bookings admin delete" on bookings
+  for delete using (admin_has_capability('bookings.manage'));
+
+-- Payment and refund fields are only ever set by the server (service role).
+-- Signed-in staff may change a booking's status and notes directly, nothing else.
+do $$ begin
+  revoke update on bookings from anon, authenticated;
+  grant update (booking_status, message) on bookings to authenticated;
+exception when undefined_object then null; end $$;
+
+-- Anyone may create a booking, but only as a new, unpaid request: nobody can
+-- insert a booking that claims to be paid, confirmed or refunded.
+drop policy if exists "bookings public insert" on bookings;
+create policy "bookings public insert" on bookings
+  for insert with check (
+    booking_status = 'new'
+    and coalesce(payment_status, 'unpaid') = 'unpaid'
+    and amount_paid is null
+    and paid_at is null
+    and refunded_amount is null
+    and refunded_at is null
+    and stripe_session_id is null
+    and confirmation_sent_at is null
+  );

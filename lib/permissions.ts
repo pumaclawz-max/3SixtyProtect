@@ -44,6 +44,8 @@ export const BOOKING_CAPABILITIES: Capability[] = [
 
 export const ALL_CAPABILITIES: Capability[] = [...BOOKING_CAPABILITIES, ...SCREENING_CAPABILITIES];
 
+// Mirrored in the database by admin_has_capability() in
+// supabase/booking-capacity.sql. Change both together.
 const ROLE_CAPABILITIES: Record<AdminRole, Capability[]> = {
   super_admin: ALL_CAPABILITIES,
   admin: ALL_CAPABILITIES,
