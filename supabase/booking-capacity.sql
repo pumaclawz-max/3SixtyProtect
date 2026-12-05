@@ -65,6 +65,17 @@ begin
    where id = p_course_id;
 end $$;
 
+-- These helpers are SECURITY DEFINER, so nobody outside the database may call
+-- them directly (Supabase would otherwise expose them as public RPCs and let
+-- anyone add or remove spaces). Only the booking trigger below uses them; it
+-- runs as the function owner, so it keeps access.
+revoke execute on function take_course_space(uuid)    from public;
+revoke execute on function release_course_space(uuid) from public;
+do $$ begin
+  revoke execute on function take_course_space(uuid)    from anon, authenticated;
+  revoke execute on function release_course_space(uuid) from anon, authenticated;
+exception when undefined_object then null; end $$;
+
 create or replace function apply_booking_to_course()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
