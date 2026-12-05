@@ -7,6 +7,8 @@ import { isMissingLocationsTable } from '@/lib/course-locations';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import type { CourseLocation } from '@/lib/types';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView } from '@/lib/auth';
 
 export const metadata = { title: 'Course locations' };
 export const dynamic = 'force-dynamic';
@@ -18,6 +20,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 export default async function CourseLocationsPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  if (!(await canView('courses.manage'))) return <NoAccess what="course locations" />;
   const searchParams = await props.searchParams;
   let locations: CourseLocation[] = [];
   let missing = !isSupabaseConfigured();

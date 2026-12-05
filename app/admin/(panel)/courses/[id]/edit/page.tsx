@@ -5,6 +5,8 @@ import { CourseForm } from '@/components/admin/CourseForm';
 import { getCourseById } from '@/lib/courses';
 import { getCourseTypes } from '@/lib/course-types';
 import { getCourseLocations } from '@/lib/course-locations';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView } from '@/lib/auth';
 
 export const metadata = { title: 'Edit course' };
 export const dynamic = 'force-dynamic';
@@ -14,6 +16,7 @@ export default async function EditCoursePage(
     params: Promise<{ id: string }>;
   }
 ) {
+  if (!(await canView('courses.manage'))) return <NoAccess what="course editing" />;
   const params = await props.params;
   const [course, types, locations] = await Promise.all([
     getCourseById(params.id),

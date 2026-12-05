@@ -10,6 +10,8 @@ import { courseShortType } from '@/lib/constants';
 import { PAYMENT_STATUS_META } from '@/lib/payments';
 import { formatDate, formatDateRange, formatTimeRange } from '@/lib/utils';
 import type { Booking } from '@/lib/types';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView } from '@/lib/auth';
 
 export const metadata = { title: 'Participants' };
 export const dynamic = 'force-dynamic';
@@ -75,6 +77,7 @@ function ParticipantTable({ rows, muted = false }: { rows: Booking[]; muted?: bo
 }
 
 export default async function CourseParticipantsPage(props: { params: Promise<{ id: string }> }) {
+  if (!(await canView('bookings.view'))) return <NoAccess what="delegate lists" />;
   const params = await props.params;
   const course = await getCourseById(params.id);
   if (!course) notFound();
