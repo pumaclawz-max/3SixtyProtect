@@ -11,6 +11,10 @@ import { ALL_CAPABILITIES, ROLE_LABELS, type Capability } from '@/lib/permission
 const initialState: UserFormState = {};
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
+  'courses.manage': 'Create and edit courses, dates and prices',
+  'bookings.view': 'View bookings and delegate details',
+  'bookings.manage': 'Change booking status',
+  'bookings.refund': 'Cancel and refund paid bookings',
   'screening.view': 'View screening cases',
   'screening.manage': 'Add and edit screening records',
   'screening.review': 'Record screening decisions',
@@ -23,8 +27,9 @@ const ROLE_HELP: Record<string, string> = {
   admin: 'Everything, including user management.',
   vetting_admin: 'Runs screenings: records, evidence, references.',
   vetting_reviewer: 'Records final screening decisions and can reopen cases.',
-  manager: 'Sees screening status and progress only.',
-  standard: 'Courses and bookings only, unless extra permissions are ticked.',
+  manager: 'Courses, bookings and refunds, plus screening status and progress.',
+  trainer: 'Sees bookings and delegate details only. Cannot change anything.',
+  standard: 'Courses and bookings, but no refunds, unless extra permissions are ticked.',
 };
 
 function SubmitButton({ method }: { method: 'password' | 'invite' }) {
@@ -130,7 +135,7 @@ export function InviteUserForm() {
 
       <details className="group">
         <summary className="cursor-pointer select-none list-none font-mono text-[11px] uppercase tracking-[0.05em] text-ink-500 hover:text-ink-900 [&::-webkit-details-marker]:hidden">
-          Extra screening permissions (optional)
+          Extra permissions (optional)
         </summary>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {ALL_CAPABILITIES.map((cap) => (
@@ -144,8 +149,8 @@ export function InviteUserForm() {
           ))}
         </div>
         <p className="mt-3 text-xs text-ink-500">
-          Roles already include the right permissions; tick these only to give a standard user or manager specific
-          screening access on top of their role.
+          Roles already include the right permissions; tick these only to give someone specific extra access on
+          top of their role.
         </p>
       </details>
 

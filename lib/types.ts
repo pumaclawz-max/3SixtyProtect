@@ -26,7 +26,7 @@ export type CourseStatus = 'draft' | 'published' | 'fully_booked' | 'cancelled';
 export type BookingStatus = 'new' | 'confirmed' | 'cancelled' | 'completed';
 
 /** 'deposit_paid' only appears on bookings made before full online payment. */
-export type PaymentStatus = 'unpaid' | 'paid' | 'deposit_paid' | 'expired';
+export type PaymentStatus = 'unpaid' | 'paid' | 'deposit_paid' | 'expired' | 'refunded' | 'partially_refunded';
 
 export type EnquiryType =
   | 'door_supervision'
@@ -91,6 +91,10 @@ export interface Booking {
   terms_accepted_at?: string | null;
   deposit_amount?: number | null;
   stripe_session_id?: string | null;
+  refunded_amount?: number | null;
+  refunded_at?: string | null;
+  cancelled_at?: string | null;
+  confirmation_sent_at?: string | null;
   created_at: string;
   updated_at: string;
   // Joined when reading bookings in the admin portal

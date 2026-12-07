@@ -9,7 +9,7 @@ import {
   isSupabaseConfigured,
 } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
-import { canManage } from '@/lib/auth';
+import { hasCapability } from '@/lib/auth';
 import { fieldErrors } from '@/lib/validation';
 import { getCourseTypes } from '@/lib/course-types';
 import { sanitizeRichText } from '@/lib/rich-text';
@@ -176,7 +176,7 @@ export async function createCourseAction(
   formData: FormData,
 ): Promise<CourseFormState> {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
-  if (!(await canManage())) {
+  if (!(await hasCapability('courses.manage'))) {
     return { status: 'error', message: 'You are not authorised to do that.' };
   }
 
@@ -217,7 +217,7 @@ export async function updateCourseAction(
   formData: FormData,
 ): Promise<CourseFormState> {
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
-  if (!(await canManage())) {
+  if (!(await hasCapability('courses.manage'))) {
     return { status: 'error', message: 'You are not authorised to do that.' };
   }
 
@@ -261,7 +261,7 @@ export async function updateCourseAction(
 
 /** Delete a course (used by a form button). */
 export async function deleteCourseAction(formData: FormData) {
-  if (!isSupabaseConfigured() || !(await canManage())) return;
+  if (!isSupabaseConfigured() || !(await hasCapability('courses.manage'))) return;
   const id = String(formData.get('id') ?? '');
   if (!id) return;
   const { error } = await (await db()).from('courses').delete().eq('id', id);
@@ -271,7 +271,7 @@ export async function deleteCourseAction(formData: FormData) {
 
 /** Set a course status directly (publish, archive to draft, cancel, etc.). */
 export async function setCourseStatusAction(formData: FormData) {
-  if (!isSupabaseConfigured() || !(await canManage())) return;
+  if (!isSupabaseConfigured() || !(await hasCapability('courses.manage'))) return;
   const id = String(formData.get('id') ?? '');
   const status = String(formData.get('status') ?? '');
   const allowed = ['draft', 'published', 'fully_booked', 'cancelled'];

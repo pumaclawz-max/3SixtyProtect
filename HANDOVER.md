@@ -64,6 +64,7 @@ There is no migration tool. All of these have already been run against the live 
 | `course-locations.sql` | Oct 2026 | Check before re-running |
 | `booking-details.sql` | 15 Oct 2026 | Yes |
 | `site-activity.sql` | Oct 2026 | Check before re-running |
+| `booking-capacity.sql` | **Not yet.** Run before deploying the booking upgrades (Dec 2026) | Yes |
 | `seed.sql` | Never needed live | Demo courses only. Do not run on production. |
 
 To build a fresh database (for staging or local work), run them in the order above, skipping
@@ -84,6 +85,17 @@ and its `permissions` column, not by Supabase roles.
   `checkout.session.expired`.
 - The deposit helpers in [lib/payments.ts](lib/payments.ts) are unused; the site charges the
   full fee.
+- Course spaces are held by the database (`supabase/booking-capacity.sql`): a booking takes a
+  space when it is created, and gives it back when it becomes cancelled (checkout expired,
+  staff cancel, refund). The app never changes `available_spaces` itself.
+- Checkout offers whatever payment methods are switched on in the Stripe Dashboard (cards,
+  Apple Pay, Google Pay, Klarna). `STRIPE_WALLETS_ENABLED` and `STRIPE_KLARNA_ENABLED` only
+  change the wording on the booking page.
+- Customers get a confirmation email with joining instructions once payment lands. The wording
+  is in [lib/booking-confirmation.ts](lib/booking-confirmation.ts).
+- Staff with the `bookings.refund` permission can cancel and refund a booking (in full or in
+  part) from the booking's page. Refunds made directly in the Stripe Dashboard are not synced
+  back, so cancel the booking in the admin as well.
 - Quick production check without credentials: a `POST` to the webhook URL returns 400 when
   Stripe is configured and 503 when the keys are missing.
 - The README section on Stripe predates go-live and still describes payments as switched off.

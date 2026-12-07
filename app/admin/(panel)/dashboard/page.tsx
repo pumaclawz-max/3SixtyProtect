@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { getAllCoursesAdmin } from '@/lib/courses';
 import { getAllBookingsAdmin } from '@/lib/bookings';
+import { canView } from '@/lib/auth';
 import { courseShortType } from '@/lib/constants';
 import { formatDate, formatDateRange } from '@/lib/utils';
 
@@ -27,9 +28,10 @@ function todayIso() {
 }
 
 export default async function DashboardPage() {
+  const seeBookings = await canView('bookings.view');
   const [courses, bookings] = await Promise.all([
     getAllCoursesAdmin(),
-    getAllBookingsAdmin(),
+    seeBookings ? getAllBookingsAdmin() : Promise.resolve([]),
   ]);
 
   const today = todayIso();

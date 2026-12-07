@@ -8,6 +8,8 @@ import { isMissingTable } from '@/lib/course-types';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import type { CourseTypeInfo } from '@/lib/types';
+import { NoAccess } from '@/components/admin/NoAccess';
+import { canView } from '@/lib/auth';
 
 export const metadata = { title: 'Course types' };
 export const dynamic = 'force-dynamic';
@@ -19,6 +21,7 @@ const MESSAGES: Record<string, string> = {
 };
 
 export default async function CourseTypesPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  if (!(await canView('courses.manage'))) return <NoAccess what="course types" />;
   const searchParams = await props.searchParams;
   let types: CourseTypeInfo[] = [];
   let missing = !isSupabaseConfigured();

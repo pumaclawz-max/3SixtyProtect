@@ -3,11 +3,12 @@ import 'server-only';
 import type Stripe from 'stripe';
 import { createAdminClient } from './supabase/admin';
 import { isServiceRoleConfigured } from './supabase/config';
+import { sendBookingConfirmation } from './booking-confirmation';
 
 /**
  * Mark a booking paid from a completed Checkout session. Idempotent: only the
- * first call (unpaid → paid) takes a space off the course, so the webhook and
- * the success page can both call it safely.
+ * first call (unpaid → paid) sends the customer's confirmation email, so the
+ * webhook and the success page can both call it safely.
  */
 export async function confirmBookingPayment(session: Stripe.Checkout.Session): Promise<void> {
   const bookingId = session.metadata?.bookingId;
@@ -40,18 +41,12 @@ export async function confirmBookingPayment(session: Stripe.Checkout.Session): P
   }
   if (error) throw error;
 
-  const courseId = changed?.[0]?.course_id as string | undefined;
-  if (!courseId) return; // already confirmed earlier
+  const bookingRowId = changed?.[0]?.id as string | undefined;
+  if (!bookingRowId) return; // already confirmed earlier
 
-  // Take one space off the course; mark it fully booked at zero.
-  const { data: course } = await db.from('courses').select('available_spaces, status').eq('id', courseId).maybeSingle();
-  if (course) {
-    const left = Math.max(0, (course.available_spaces as number) - 1);
-    await db
-      .from('courses')
-      .update({ available_spaces: left, ...(left === 0 && course.status === 'published' ? { status: 'fully_booked' } : {}) })
-      .eq('id', courseId);
-  }
+  // The course space was held by the database when the booking was created
+  // (supabase/booking-capacity.sql), so nothing to count here.
+  if (full) await sendBookingConfirmation(bookingRowId);
 }
 
 /** An abandoned / expired Checkout session releases the unpaid booking. */

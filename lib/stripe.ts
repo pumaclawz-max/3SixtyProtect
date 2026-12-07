@@ -3,11 +3,9 @@ import 'server-only';
 import Stripe from 'stripe';
 
 /**
- * Stripe is wired but OPTIONAL. Online card payment can be switched on later
- * without touching the booking flow: set STRIPE_SECRET_KEY, then call
- * `createCheckoutSession()` from the booking action and redirect to its URL.
- *
- * Returns null until a key is configured, so the build never requires Stripe.
+ * Stripe client for booking payments. Returns null until STRIPE_SECRET_KEY is
+ * set, so the build never requires Stripe and bookings fall back to
+ * request-only. Use test keys (sk_test_...) anywhere other than production.
  */
 let stripe: Stripe | null = null;
 
@@ -24,6 +22,30 @@ export function getStripe(): Stripe | null {
 
 export function isStripeEnabled(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+/**
+ * How we describe the ways to pay on the booking page.
+ *
+ * Checkout uses the payment methods switched on in the Stripe Dashboard
+ * (Settings, then Payment methods), so cards, Apple Pay, Google Pay and Klarna
+ * need no code. Set STRIPE_WALLETS_ENABLED / STRIPE_KLARNA_ENABLED to "true"
+ * once they are switched on there, so the site mentions them.
+ *
+ * Klarna is a regulated credit product in the UK, so we only name it and do
+ * not advertise instalment terms; Klarna shows its own terms at checkout.
+ */
+export function paymentMethodNames(): string[] {
+  const names = ['card'];
+  if (process.env.STRIPE_WALLETS_ENABLED === 'true') names.push('Apple Pay', 'Google Pay');
+  if (process.env.STRIPE_KLARNA_ENABLED === 'true') names.push('Klarna');
+  return names;
+}
+
+/** "card", "card or Klarna", "card, Apple Pay, Google Pay or Klarna". */
+export function paymentMethodsLabel(): string {
+  const names = paymentMethodNames();
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
 /**
@@ -46,8 +68,11 @@ export async function createCheckoutSession(params: {
   const client = getStripe();
   if (!client) return null;
 
+  // No payment_method_types: Checkout offers whatever is switched on in the
+  // Stripe Dashboard (cards, wallets, Klarna) that suits the customer.
   const session = await client.checkout.sessions.create({
     mode: 'payment',
+    locale: 'en-GB',
     customer_email: params.customerEmail,
     client_reference_id: params.reference,
     expires_at: Math.floor(Date.now() / 1000) + 30 * 60,

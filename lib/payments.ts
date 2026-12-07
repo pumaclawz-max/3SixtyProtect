@@ -13,6 +13,8 @@ export const PAYMENT_STATUS_META: Record<PaymentStatus, { label: string; tone: '
   deposit_paid: { label: 'Deposit paid', tone: 'success' },
   unpaid: { label: 'Awaiting payment', tone: 'warning' },
   expired: { label: 'Payment not completed', tone: 'danger' },
+  refunded: { label: 'Refunded', tone: 'neutral' },
+  partially_refunded: { label: 'Partly refunded', tone: 'neutral' },
 };
 
 /** Deposit taken at booking, as a percentage of the course fee. */
