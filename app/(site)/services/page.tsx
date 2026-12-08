@@ -52,6 +52,9 @@ export default function ServicesPage() {
                 <SectionHeading
                   eyebrow="Where we protect"
                   title="From the front line to the boardroom"
+                  // In the narrow left column "BOARDROOM" is wider than the
+                  // column at the full display size on laptop widths.
+                  titleClassName="lg:text-[3.5rem] lg:leading-[1.05] xl:text-display-lg"
                 />
                 <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.1em] text-ink-400">
                   Six disciplines · 01 to 06

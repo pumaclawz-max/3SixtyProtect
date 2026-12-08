@@ -318,6 +318,9 @@ export function CoursePageTemplate({
                 eyebrow="Your Future"
                 title={content.careers.heading}
                 description={content.careers.intro}
+                // Narrow column: long words such as "OPPORTUNITIES" would
+                // break mid-word at the full display size on laptops.
+                titleClassName="lg:text-[3.25rem] lg:leading-[1.05] xl:text-[3.75rem]"
               />
             </div>
             <Button href="/book" className="mt-8">
