@@ -9,6 +9,8 @@ interface SectionHeadingProps {
   align?: 'left' | 'center';
   dark?: boolean;
   className?: string;
+  /** Extra classes for the title, e.g. a smaller size in a narrow column. */
+  titleClassName?: string;
 }
 
 /** Consistent eyebrow + title + description block used across pages. */
@@ -19,6 +21,7 @@ export function SectionHeading({
   align = 'left',
   dark = false,
   className,
+  titleClassName,
 }: SectionHeadingProps) {
   return (
     <Reveal
@@ -39,6 +42,7 @@ export function SectionHeading({
         className={cn(
           'text-balance font-heading font-bold uppercase tracking-tight text-headline-md md:text-display-lg',
           dark ? 'text-white' : 'text-ink-900',
+          titleClassName,
         )}
       >
         {title}
