@@ -59,6 +59,8 @@ export async function createCheckoutSession(params: {
   courseDates: string;
   location: string;
   amount: number; // full course fee (GBP)
+  /** Optional add-on course paid in the same checkout (its own booking row). */
+  addon?: { title: string; dates: string; amount: number; bookingId: string; reference: string };
   bookingId: string;
   reference: string;
   successUrl: string;
@@ -67,6 +69,9 @@ export async function createCheckoutSession(params: {
 }): Promise<{ url: string; id: string } | null> {
   const client = getStripe();
   if (!client) return null;
+
+  const addon = params.addon;
+  const total = params.amount + (addon?.amount ?? 0);
 
   // No payment_method_types: Checkout offers whatever is switched on in the
   // Stripe Dashboard (cards, wallets, Klarna) that suits the customer.
@@ -88,9 +93,26 @@ export async function createCheckoutSession(params: {
           },
         },
       },
+      ...(addon
+        ? [
+            {
+              quantity: 1,
+              price_data: {
+                currency: 'gbp',
+                unit_amount: Math.round(addon.amount * 100),
+                product_data: {
+                  name: addon.title,
+                  description: `${addon.dates}, ${params.location}. Booking ref ${addon.reference}.`,
+                },
+              },
+            },
+          ]
+        : []),
     ],
     payment_intent_data: {
-      description: `${params.courseTitle} (${params.reference})`,
+      description: addon
+        ? `${params.courseTitle} + ${addon.title} (${params.reference})`
+        : `${params.courseTitle} (${params.reference})`,
       metadata: { bookingId: params.bookingId, reference: params.reference },
     },
     metadata: {
@@ -98,8 +120,15 @@ export async function createCheckoutSession(params: {
       reference: params.reference,
       courseTitle: params.courseTitle,
       courseId: params.courseId ?? '',
-      fee: String(params.amount),
+      fee: String(total),
       payment: 'full',
+      ...(addon
+        ? {
+            courseTitle: `${params.courseTitle} + ${addon.title}`.slice(0, 480),
+            addonBookingId: addon.bookingId,
+            addonFee: String(addon.amount),
+          }
+        : {}),
     },
     success_url: params.successUrl,
     cancel_url: params.cancelUrl,

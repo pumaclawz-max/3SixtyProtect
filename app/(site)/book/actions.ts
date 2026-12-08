@@ -12,6 +12,8 @@ import { isStripeEnabled, createCheckoutSession } from '@/lib/stripe';
 import { notifyNewBooking } from '@/lib/email';
 import { formatDateRange } from '@/lib/utils';
 import { logActivity, type BookingOutcome } from '@/lib/activity';
+import { FIRST_AID_ADDON, isValidFirstAidAddon } from '@/lib/booking-addons';
+import type { Course } from '@/lib/types';
 
 export interface BookingFormState {
   status: 'idle' | 'success' | 'error' | 'redirect';
@@ -112,6 +114,29 @@ export async function createBookingAction(
     return fullyBooked();
   }
 
+  // Optional First Aid add-on (see lib/booking-addons.ts).
+  const addonId = formData.get('addon_course_id');
+  let addon: Course | null = null;
+  if (typeof addonId === 'string' && addonId) {
+    addon = await getCourseById(addonId);
+    if (!addon || !isValidFirstAidAddon(course, addon)) {
+      await attempt('fully_booked', { ...courseMeta, addon: true });
+      return {
+        status: 'error',
+        message: `Sorry, ${FIRST_AID_ADDON.label} is no longer available on this date. Untick it to book the course on its own.`,
+        errors: { addon_course_id: 'No longer available on this date' },
+      };
+    }
+  }
+  const addonFull = async (): Promise<BookingFormState> => {
+    await attempt('fully_booked', { ...courseMeta, addon: true });
+    return {
+      status: 'error',
+      message: `Sorry, ${FIRST_AID_ADDON.label} is now fully booked on this date. Untick it to book the course on its own.`,
+      errors: { addon_course_id: 'Fully booked on this date' },
+    };
+  };
+
   // SIA licences are only issued to people aged 18 or over.
   const dob = new Date(`${values.date_of_birth}T00:00:00Z`);
   const start = new Date(`${course.start_date}T00:00:00Z`);
@@ -133,8 +158,9 @@ export async function createBookingAction(
 
   const ref = reference();
 
+  const addonRef = `${ref}-FA`;
   const summary = {
-    courseTitle: course.title,
+    courseTitle: addon ? `${course.title} + ${FIRST_AID_ADDON.label}` : course.title,
     name: values.customer_name,
     email: values.customer_email,
   };
@@ -145,7 +171,9 @@ export async function createBookingAction(
       name: values.customer_name,
       email: values.customer_email,
       phone: values.customer_phone,
-      courseTitle: course.title,
+      courseTitle: addon
+        ? `${course.title} + ${addon.title} (add-on, ref ${addonRef}, ${formatDateRange(addon.start_date, addon.end_date)})`
+        : course.title,
       courseDate: formatDateRange(course.start_date, course.end_date),
       location: course.location,
       message,
@@ -199,11 +227,24 @@ export async function createBookingAction(
     ]
       .filter(Boolean)
       .join('\n');
-    const insertBooking = async () => {
-      const full = await supabase.from('bookings').insert({ ...insertPayload, ...detailsPayload }).select('id').single();
+    const insertBooking = async (override: Partial<typeof insertPayload> = {}) => {
+      const row = { ...insertPayload, ...override };
+      const full = await supabase.from('bookings').insert({ ...row, ...detailsPayload }).select('id').single();
       if (full.error?.code !== 'PGRST204') return full;
-      return supabase.from('bookings').insert({ ...insertPayload, message: detailsAsText }).select('id').single();
+      return supabase.from('bookings').insert({ ...row, message: [detailsAsText, override.message].filter(Boolean).join('\n') }).select('id').single();
     };
+    // The add-on is its own booking on the First Aid date, linked by reference.
+    const addonOverride = addon
+      ? {
+          course_id: addon.id,
+          reference: addonRef,
+          message: [`${FIRST_AID_ADDON.label} add-on booked with ${course.title} (ref ${ref}) for £${FIRST_AID_ADDON.price.toFixed(2)}.`, message]
+            .filter(Boolean)
+            .join('\n'),
+        }
+      : null;
+    const cancelRows = (ids: string[]) =>
+      supabase.from('bookings').update({ booking_status: 'cancelled', payment_status: 'expired' }).in('id', ids);
 
     // Take payment only when Stripe is configured AND we can read the new
     // booking id back (service role). Otherwise fall back to a request-only
@@ -214,9 +255,22 @@ export async function createBookingAction(
       const { data: inserted, error } = await insertBooking();
       if (isCourseFull(error)) return await fullyBooked();
       if (error || !inserted) throw error ?? new Error('Booking insert returned no id');
+      const heldIds = [inserted.id as string];
       heldBookingId = inserted.id;
-      releaseHeld = async () =>
-        supabase.from('bookings').update({ booking_status: 'cancelled', payment_status: 'expired' }).eq('id', inserted.id);
+      releaseHeld = async () => cancelRows(heldIds);
+
+      let addonBookingId: string | null = null;
+      if (addonOverride) {
+        const res = await insertBooking(addonOverride);
+        if (isCourseFull(res.error)) {
+          heldBookingId = null;
+          await releaseHeld();
+          return await addonFull();
+        }
+        if (res.error || !res.data) throw res.error ?? new Error('Add-on booking insert returned no id');
+        addonBookingId = res.data.id as string;
+        heldIds.push(addonBookingId);
+      }
       await notify();
 
       const session = await createCheckoutSession({
@@ -225,6 +279,15 @@ export async function createBookingAction(
         courseDates: formatDateRange(course.start_date, course.end_date),
         location: course.location,
         amount: course.price,
+        addon: addon && addonBookingId
+          ? {
+              title: `${addon.title} (add-on)`,
+              dates: formatDateRange(addon.start_date, addon.end_date),
+              amount: FIRST_AID_ADDON.price,
+              bookingId: addonBookingId,
+              reference: addonRef,
+            }
+          : undefined,
         bookingId: inserted.id,
         reference: ref,
         customerEmail: values.customer_email,
@@ -244,18 +307,27 @@ export async function createBookingAction(
       }
 
       // Record the session id for reconciliation.
-      await supabase.from('bookings').update({ stripe_session_id: session.id }).eq('id', inserted.id);
+      await supabase.from('bookings').update({ stripe_session_id: session.id }).in('id', heldIds);
       // From here the session's expiry webhook releases the space if unpaid.
       heldBookingId = null;
-      await attempt('checkout', { ...courseMeta, reference: ref, amount: course.price });
+      const amount = course.price + (addonBookingId ? FIRST_AID_ADDON.price : 0);
+      await attempt('checkout', { ...courseMeta, reference: ref, amount, addon: Boolean(addonBookingId) });
 
       return { status: 'redirect', url: session.url, reference: ref };
     }
 
     // Request-only path (Stripe not configured).
-    const { error } = await insertBooking();
+    const { data: requested, error } = await insertBooking();
     if (isCourseFull(error)) return await fullyBooked();
     if (error) throw error;
+    if (addonOverride) {
+      const res = await insertBooking(addonOverride);
+      if (isCourseFull(res.error)) {
+        if (requested?.id) await cancelRows([requested.id as string]);
+        return await addonFull();
+      }
+      if (res.error) throw res.error;
+    }
     await notify();
     await attempt('requested', { ...courseMeta, reference: ref });
 
