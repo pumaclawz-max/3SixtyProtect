@@ -77,7 +77,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 pt-12 pb-8 md:grid-cols-2 md:gap-10 md:pt-20 md:pb-10 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <Logo />
-            <p className="mt-5 max-w-xs text-lg leading-relaxed text-ink-500">
+            <p className="mt-5 max-w-xs text-base leading-relaxed text-ink-500">
               {SITE.description}
             </p>
           </div>
@@ -93,7 +93,7 @@ export function Footer() {
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
+                        className="text-base text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
                       >
                         {link.label}
                       </Link>
@@ -112,7 +112,7 @@ export function Footer() {
               <li>
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="flex items-center gap-3 text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
+                  className="flex items-center gap-3 text-base text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
                 >
                   <Mail className="h-4 w-4 shrink-0 text-ink-400" />
                   {SITE.email}
@@ -121,7 +121,7 @@ export function Footer() {
               <li>
                 <a
                   href={SITE.phoneHref}
-                  className="flex items-center gap-3 text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
+                  className="flex items-center gap-3 text-base text-ink-600 underline-offset-4 transition-colors hover:text-ink-950 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-950 focus-visible:ring-offset-2"
                 >
                   <Phone className="h-4 w-4 shrink-0 text-ink-400" />
                   {SITE.phone}
@@ -130,11 +130,12 @@ export function Footer() {
               {SITE.addresses.map((addr) => (
                 <li key={addr.label} className="flex gap-3 text-ink-600">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
-                  <span className="text-sm leading-relaxed">
-                    <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-ink-400">
+                  <span className="text-base leading-relaxed">
+                    <span className="mb-0.5 block font-mono text-[11px] uppercase tracking-[0.1em] text-ink-400">
                       {addr.label}
                     </span>
-                    {addr.lines.join(', ')}
+                    {addr.lines.slice(0, -1).join(', ')},{' '}
+                    <span className="whitespace-nowrap">{addr.lines.at(-1)}</span>
                   </span>
                 </li>
               ))}
