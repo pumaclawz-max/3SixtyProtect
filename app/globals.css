@@ -139,3 +139,36 @@
     padding-left: 0 !important;
   }
 }
+
+/* Homepage hero (components/HeroSlideshow.tsx): slow zoom on every photo, and
+   a cross-fade from one photo to the next. Each slide fades in over the one
+   before it and only then drops out, so the image never dips to black. The
+   last slide fades out to reveal the first, which always sits underneath. */
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+@keyframes hero-slide {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  24% { opacity: 1; }
+  24.01%, 100% { opacity: 0; }
+}
+@keyframes hero-slide-last {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  20% { opacity: 1; }
+  24%, 100% { opacity: 0; }
+}
+.hero-kenburns {
+  animation: hero-kenburns 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hero-slide,
+.hero-slide-last {
+  opacity: 0;
+  animation: hero-slide var(--hero-cycle, 35s) linear infinite both;
+}
+.hero-slide-last {
+  animation-name: hero-slide-last;
+}
