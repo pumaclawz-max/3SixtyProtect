@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,6 +20,7 @@ import { SectionHeading } from '@/components/ui/Section';
 import { CourseCard } from '@/components/CourseCard';
 import { ServiceCard } from '@/components/ServiceCard';
 import { CtaBand } from '@/components/CtaBand';
+import { HeroSlideshow } from '@/components/HeroSlideshow';
 import { SERVICES } from '@/lib/services';
 import { getUpcomingCourses } from '@/lib/courses';
 import { COURSE_TYPE_META } from '@/lib/constants';
@@ -40,17 +40,8 @@ export default async function HomePage() {
       <section className="relative">
         {/* Hero — full-bleed image with the headline and copy overlaid in white */}
         <div className="relative isolate overflow-hidden">
-          {/* Background image — fills the hero edge to edge */}
-          <Image
-            src="/images/STERLINGONE.png"
-            alt="A close protection officer escorting a client from a vehicle"
-            fill
-            priority
-            sizes="100vw"
-            quality={70}
-            className="-z-20 select-none object-cover object-center"
-            draggable={false}
-          />
+          {/* Background — slow cinematic zoom and cross-fade through several photos */}
+          <HeroSlideshow />
           {/* Legibility scrim — darkens the left so the white text stays readable;
               fades toward the right on desktop to keep the image subject visible */}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/85 via-ink-950/55 to-ink-950/25 md:from-ink-950/80 md:via-ink-950/40 md:to-transparent" />
