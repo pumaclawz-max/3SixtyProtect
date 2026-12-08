@@ -169,11 +169,12 @@ returns boolean language sql stable security definer set search_path = public as
        )
   );
 $$;
-revoke execute on function admin_has_capability(text) from public;
-do $$ begin
-  revoke execute on function admin_has_capability(text) from anon;
-  grant execute on function admin_has_capability(text) to authenticated;
-exception when undefined_object then null; end $$;
+-- Everyone who reads courses or bookings evaluates these policies, including
+-- anonymous website visitors, so anon and authenticated must be able to call
+-- this function. It only ever answers about the caller (auth.uid()), and
+-- returns false for anonymous visitors. Revoking it from anon makes every
+-- public course query fail, and the website then shows no courses.
+grant execute on function admin_has_capability(text) to public;
 
 -- courses: any admin may read (drafts included); only courses.manage may write.
 drop policy if exists "courses admin all" on courses;
