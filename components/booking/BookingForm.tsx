@@ -26,6 +26,7 @@ import {
   formatTimeRange,
 } from '@/lib/utils';
 import type { Course } from '@/lib/types';
+import { FIRST_AID_ADDON, findFirstAidAddon } from '@/lib/booking-addons';
 
 const initialState: BookingFormState = { status: 'idle' };
 
@@ -71,6 +72,12 @@ export function BookingForm({
     () => courses.find((c) => c.id === selectedId) ?? null,
     [courses, selectedId],
   );
+
+  // Optional First Aid add-on for the chosen date (Door Supervisor only).
+  const addon = useMemo(() => findFirstAidAddon(selected, courses), [selected, courses]);
+  const [addFirstAid, setAddFirstAid] = useState(false);
+  const withAddon = Boolean(addon && addFirstAid);
+  const total = selected ? selected.price + (withAddon ? FIRST_AID_ADDON.price : 0) : 0;
 
   // One <optgroup> per course type, in the type's display order.
   const grouped = useMemo(() => {
@@ -132,6 +139,31 @@ export function BookingForm({
                   ))}
                 </Select>
               </Field>
+              {addon ? (
+                <label htmlFor="addon_course_id" className="mt-4 flex items-start gap-3 border border-ink-950 px-4 py-3 text-sm text-ink-800">
+                  <input
+                    id="addon_course_id"
+                    name="addon_course_id"
+                    type="checkbox"
+                    value={addon.id}
+                    checked={addFirstAid}
+                    onChange={(e) => setAddFirstAid(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-ink-950"
+                  />
+                  <span>
+                    <span className="font-semibold text-ink-900">
+                      Add {FIRST_AID_ADDON.label} for {formatPrice(FIRST_AID_ADDON.price)}
+                    </span>{' '}
+                    <span className="text-ink-600">
+                      (usually {formatPrice(addon.price)}). {addon.title}, {formatDateRange(addon.start_date, addon.end_date)}
+                      {addon.start_time || addon.end_time ? `, ${formatTimeRange(addon.start_time, addon.end_time)}` : ''}.
+                    </span>
+                  </span>
+                </label>
+              ) : null}
+              {state.errors?.addon_course_id ? (
+                <p className="mt-1.5 text-sm text-error">{state.errors.addon_course_id}</p>
+              ) : null}
             </div>
           </fieldset>
 
@@ -251,7 +283,7 @@ export function BookingForm({
               label={
                 paymentEnabled
                   ? selected
-                    ? `Pay ${formatPrice(selected.price)} securely`
+                    ? `Pay ${formatPrice(total)} securely`
                     : 'Continue to secure payment'
                   : 'Confirm booking'
               }
@@ -312,10 +344,16 @@ export function BookingForm({
                         {formatPrice(selected.price)}
                       </span>
                     </div>
-                    {paymentEnabled && (
+                    {withAddon && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-ink-600">Total due today</span>
-                        <span className="font-semibold text-ink-900">{formatPrice(selected.price)}</span>
+                        <span className="text-ink-600">{FIRST_AID_ADDON.label}</span>
+                        <span className="font-semibold text-ink-900">{formatPrice(FIRST_AID_ADDON.price)}</span>
+                      </div>
+                    )}
+                    {(paymentEnabled || withAddon) && (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-ink-600">{paymentEnabled ? 'Total due today' : 'Total'}</span>
+                        <span className="font-semibold text-ink-900">{formatPrice(total)}</span>
                       </div>
                     )}
                   </div>
