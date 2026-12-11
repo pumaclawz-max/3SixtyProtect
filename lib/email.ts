@@ -9,7 +9,9 @@ import { SITE } from './constants';
  *  RESEND_API_KEY             required; without it emails are skipped
  *  EMAIL_FROM                 sender on a domain verified in Resend,
  *                             e.g. "3Sixty Protect <notifications@3sixtyprotect.com>"
- *  CONTACT_NOTIFICATION_EMAIL inbox that receives alerts (defaults to SITE.email)
+ *  CONTACT_NOTIFICATION_EMAIL inbox that receives enquiry alerts (defaults to SITE.email)
+ *  BOOKING_NOTIFICATION_EMAIL inbox that receives booking alerts (defaults to SITE.trainingEmail)
+ *  Both accept several addresses, comma-separated.
  */
 const RESEND_URL = 'https://api.resend.com/emails';
 
@@ -99,20 +101,29 @@ interface EmailContent {
   outro?: string[];
 }
 
-function staffRecipients(): string[] {
-  return (process.env.CONTACT_NOTIFICATION_EMAIL || SITE.email).split(',').map((s) => s.trim());
+function parseList(value: string): string[] {
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
-function sendStaffEmail(opts: EmailContent): Promise<boolean> {
-  return sendEmail(staffRecipients(), opts);
+/** Inbox for enquiry alerts. */
+function enquiryRecipients(): string[] {
+  return parseList(process.env.CONTACT_NOTIFICATION_EMAIL || SITE.email);
+}
+
+/** Inbox for booking alerts, and where customers' replies to booking emails go. */
+function bookingRecipients(): string[] {
+  return parseList(process.env.BOOKING_NOTIFICATION_EMAIL || SITE.trainingEmail);
 }
 
 /**
- * Email a customer. Replies go to the office inbox. Returns true when Resend
+ * Email a customer about their booking. Replies go to the training inbox. Returns true when Resend
  * accepted the message, so callers can record that it was sent.
  */
 export function sendCustomerEmail(to: string, opts: EmailContent): Promise<boolean> {
-  return sendEmail([to], { replyTo: staffRecipients()[0], ...opts });
+  return sendEmail([to], { replyTo: bookingRecipients()[0], ...opts });
 }
 
 async function sendEmail(to: string[], opts: EmailContent): Promise<boolean> {
@@ -153,7 +164,7 @@ export async function notifyNewEnquiry(e: {
   typeLabel: string;
   message: string;
 }): Promise<void> {
-  await sendStaffEmail({
+  await sendEmail(enquiryRecipients(), {
     subject: `New enquiry: ${e.typeLabel} from ${e.name}`,
     heading: 'New website enquiry',
     rows: [
@@ -178,7 +189,7 @@ export async function notifyNewBooking(b: {
   location: string;
   message?: string | null;
 }): Promise<void> {
-  await sendStaffEmail({
+  await sendEmail(bookingRecipients(), {
     subject: `New booking ${b.reference}: ${b.courseTitle}`,
     heading: 'New course booking',
     rows: [
