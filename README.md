@@ -116,7 +116,8 @@ built-in sample courses and bookings.
 | `SUPABASE_SERVICE_ROLE_KEY` | recommended | Legacy service-role key — server only, bypasses RLS |
 | `SUPABASE_SECRET_KEY` | alt. to service_role | New secret key — server only |
 | `NEXT_PUBLIC_SITE_URL` | recommended | Production URL, used for SEO/canonical links |
-| `CONTACT_NOTIFICATION_EMAIL` | optional | Inbox for new enquiry/booking notifications |
+| `CONTACT_NOTIFICATION_EMAIL` | optional | Inbox for new enquiry notifications (default info@3sixtyprotect.com) |
+| `BOOKING_NOTIFICATION_EMAIL` | optional | Inbox for new booking notifications (default training@3sixtyprotect.com) |
 | `STRIPE_SECRET_KEY` · `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` · `STRIPE_WEBHOOK_SECRET` | optional | Online payments (see below) |
 
 Key resolution lives in [`lib/supabase/config.ts`](lib/supabase/config.ts): the client key is
@@ -143,7 +144,8 @@ does not deploy on its own: see [HANDOVER.md](HANDOVER.md) for how production is
      `STRIPE_WEBHOOK_SECRET`: required to take booking payments
    - `RESEND_API_KEY` and `EMAIL_FROM`: staff email alerts for new bookings and enquiries.
      Without them the alerts are simply skipped; bookings and enquiries still go through
-   - `CONTACT_NOTIFICATION_EMAIL`: inbox that receives those alerts, comma-separated for several
+   - `CONTACT_NOTIFICATION_EMAIL`: inbox that receives enquiry alerts, comma-separated for several
+   - `BOOKING_NOTIFICATION_EMAIL`: inbox that receives booking alerts, comma-separated for several
 4. **Deploy.** Build command (`next build`) and output are auto-detected.
 5. Set `NEXT_PUBLIC_SITE_URL` to the live URL (or your custom domain) and **redeploy** so
    canonical / SEO links point at production.

@@ -15,6 +15,8 @@ export const SITE = {
     'A full-spectrum UK private security company: executive protection, risk consultancy, technical surveillance, manpower and investigations, plus accredited SIA training. Delivered to a professional standard.',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.3sixtyprotect.com',
   email: 'info@3sixtyprotect.com',
+  /** Receives new course booking alerts. */
+  trainingEmail: 'training@3sixtyprotect.com',
   phone: '020 3989 7024',
   phoneHref: 'tel:+442039897024',
   serviceArea: 'London & the South East · Nationwide group bookings',
