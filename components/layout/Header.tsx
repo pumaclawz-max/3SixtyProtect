@@ -226,11 +226,16 @@ export function Header({ courseTypes = [] }: { courseTypes?: CourseTypeInfo[] })
         </div>
       </div>
 
-      {/* Desktop mega menu */}
-      {mega && hasCourses && (
+      {/* Desktop mega menu. Always rendered and hidden with CSS when closed: these
+          are the only site-wide links to the /courses pages, and crawlers don't
+          open menus, so rendering on demand would leave those pages orphaned. */}
+      {hasCourses && (
         <div
           id="training-courses-menu"
-          className="absolute inset-x-0 top-full hidden max-h-[calc(100vh-104px)] overflow-y-auto border-b-2 border-t border-b-ink-950 border-t-ink-200 bg-background lg:block"
+          className={cn(
+            'absolute inset-x-0 top-full hidden max-h-[calc(100vh-104px)] overflow-y-auto border-b-2 border-t border-b-ink-950 border-t-ink-200 bg-background',
+            mega && 'lg:block',
+          )}
         >
           <div className="mx-auto max-w-6xl px-5 py-9">
             {featured.length > 0 && (

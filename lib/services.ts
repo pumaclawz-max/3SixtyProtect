@@ -29,6 +29,8 @@ export interface Service {
   category: string;
   tagline: string;
   heroBlurb: string;
+  /** Search title (brand is appended, so keep to ~43 chars) and description (~155 max). */
+  seo?: { title: string; description: string };
   overview: string[];
   keyFacts: ServiceFact[];
   features: ServiceFeature[];
@@ -144,6 +146,11 @@ export const SERVICES: Service[] = [
     tagline: "Discreet, SIA-licensed protection for those who cannot afford to be exposed.",
     heroBlurb:
       "SIA-licensed close protection for individuals, executives, and families, low-profile officers, secure travel, and threat assessment delivered with total discretion.",
+    seo: {
+      title: "Executive Protection Services London",
+      description:
+        "SIA-licensed close protection for executives, individuals and families in London and across the UK. Low-profile officers, secure travel and threat assessment.",
+    },
     overview: [
       "Executive protection is not about visible muscle. It is about ensuring that risk is identified and neutralised before it reaches the principal, quietly, professionally, and without disrupting the way you live or work. Every deployment begins with a threat and risk assessment, and every officer operates to a plan built around your movements, your environment, and your tolerance for exposure.",
       "Our Close Protection Officers are SIA-licensed and selected for judgement as much as capability. We favour a low-profile posture: protection that blends into the setting rather than drawing attention to it. From single-officer coverage to fully coordinated teams, residential security, and secure transport, each engagement is scaled to the actual risk picture: never over-sold, never under-resourced.",
@@ -232,6 +239,11 @@ export const SERVICES: Service[] = [
     tagline: "See the threat before it moves.",
     heroBlurb:
       "Independent security advisory that identifies your exposure, tests your defences, and translates risk into a clear, actionable strategy your organisation can act on with confidence.",
+    seo: {
+      title: "Security Risk Consultancy London",
+      description:
+        "Independent security risk consultancy in London and across the UK. We identify your exposure, test your defences and set out a clear, actionable strategy.",
+    },
     overview: [
       "Effective security is not a product you buy. It is a position you hold, informed by an honest understanding of the threats you face and the gaps in your current posture. Our consultancy practice gives decision-makers that clarity. We assess, we challenge assumptions, and we set out what matters, in what order, and why.",
       "Working independently of any hardware or manpower agenda, we conduct structured security audits and surveys, threat and risk assessments, and physical penetration testing to establish where you are genuinely exposed. From that evidence base we build security strategy, policy, and contingency plans that fit your operating environment, your budget, and your appetite for risk.",
@@ -320,6 +332,11 @@ export const SERVICES: Service[] = [
     tagline: "See everything. Reveal nothing you don't intend to.",
     heroBlurb:
       "Evidence-grade surveillance systems, lawful covert operations, and technical counter-measures, designed, deployed, and monitored to a professional standard.",
+    seo: {
+      title: "Technical Surveillance Services London",
+      description:
+        "CCTV, access control, lawful covert surveillance and technical counter-measures in London and across the UK, designed, deployed and monitored by us.",
+    },
     overview: [
       "Technical surveillance is where physical security meets the electronic domain. We design and deploy integrated systems, CCTV, access control, intruder detection, and monitoring, that give you clear visibility over your people, premises, and assets. Every deployment is planned around defined objectives, captured to an evidentiary standard, and built to hold up under scrutiny.",
       "Where discretion is required, we provide lawful covert surveillance and evidence gathering conducted within the bounds of applicable UK legislation, including data-protection and privacy law. Our counter-surveillance capability, technical surveillance counter-measures, or TSCM, sweeps premises, vehicles, and boardrooms for unauthorised recording and transmitting devices, protecting sensitive conversations before they leave the room.",
@@ -409,6 +426,11 @@ export const SERVICES: Service[] = [
     tagline: "SIA-licensed officers, deployed and managed to standard.",
     heroBlurb:
       "Vetted, SIA-licensed security officers supplied and fully managed on your behalf, from door supervision and static guarding to mobile patrols and event stewarding, with supervision and compliance handled end to end.",
+    seo: {
+      title: "Security Guards & Manpower Supply London",
+      description:
+        "Vetted, SIA-licensed security officers for door supervision, static guarding, mobile patrols and events. Supplied and fully managed in London and UK-wide.",
+    },
     overview: [
       "We supply and manage SIA-licensed security personnel across a full range of guarding disciplines. Whether you need a single officer or a coordinated team, every deployment is vetted, briefed, supervised and documented, so you receive a managed service, not simply a body on site.",
     ],
@@ -494,6 +516,11 @@ export const SERVICES: Service[] = [
     tagline: "Discreet, lawful investigation. Evidence that stands up.",
     heroBlurb:
       "Confidential investigative services conducted lawfully and to evidential standards: surveillance, due diligence, fraud and corporate enquiries, tracing, and evidence gathering for legal proceedings.",
+    seo: {
+      title: "Private Investigation Services London",
+      description:
+        "Confidential, lawful private investigations in London and across the UK: surveillance, due diligence, fraud enquiries, tracing and evidence for court.",
+    },
     overview: [
       "When facts are in doubt, decisions carry risk. Our private investigations service establishes what actually happened, quietly, lawfully, and to a standard that holds up under scrutiny. Every enquiry is scoped to a clear objective, conducted within the bounds of relevant legislation and data protection law, and documented so findings can be relied upon by you, your solicitor, or a court.",
       "We handle sensitive matters across the personal, commercial, and legal spectrum: covert and static surveillance, pre-employment and third-party due diligence, corporate and insurance fraud, asset and people tracing, and matrimonial or family enquiries. Investigators are experienced, discreet, and briefed to protect your interests and your reputation at every stage.",

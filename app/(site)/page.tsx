@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { socialMeta } from '@/lib/seo';
 import {
   ArrowRight,
   ShieldCheck,
@@ -27,8 +28,17 @@ import { COURSE_TYPE_META } from '@/lib/constants';
 
 // The canonical lives here, not in the root layout: a layout-level canonical is
 // inherited by every page that doesn't set its own (404s, /book/success, admin).
+const HOME_DESCRIPTION =
+  'SIA Door Supervisor and Close Protection courses in London E14, plus executive protection, security officers, surveillance and investigations across the UK.';
+
 export const metadata: Metadata = {
+  description: HOME_DESCRIPTION,
   alternates: { canonical: '/' },
+  ...socialMeta({
+    title: 'SIA Training & Private Security London',
+    description: HOME_DESCRIPTION,
+    path: '/',
+  }),
 };
 
 export default async function HomePage() {

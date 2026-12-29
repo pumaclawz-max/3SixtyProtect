@@ -18,15 +18,13 @@ export async function generateMetadata(
   const params = await props.params;
   const s = getDetailService(params.slug);
   if (!s) return {};
-  // Taglines are short brand lines ("See the threat before it moves.") and make
-  // weak snippets, so the description uses the fuller hero blurb.
-  const description =
-    s.heroBlurb.length > 158 ? s.heroBlurb.slice(0, 155).replace(/\s+\S*$/, '') + '…' : s.heroBlurb;
+  const title = s.seo?.title ?? `${s.name} Services London`;
+  const description = s.seo?.description ?? s.heroBlurb;
   return {
-    title: `${s.name} Services, London & UK`,
+    title,
     description,
     alternates: { canonical: '/services/' + s.slug },
-    ...socialMeta({ title: `${s.name} | 3Sixty Protect`, description, path: '/services/' + s.slug }),
+    ...socialMeta({ title, description, path: '/services/' + s.slug }),
   };
 }
 

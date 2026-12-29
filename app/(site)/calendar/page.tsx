@@ -8,11 +8,11 @@ import { getPublicCourses } from '@/lib/courses';
 export const metadata: Metadata = {
   title: 'Training Calendar: Upcoming SIA Courses',
   description:
-    'View all upcoming 3Sixty Protect training dates. Filter SIA Door Supervision and Close Protection courses by type, see locations, prices and availability, and book online.',
+    'Upcoming SIA Door Supervision, Close Protection and security course dates. Compare locations, prices and spaces left, then book your place online.',
   alternates: { canonical: '/calendar' },
   ...socialMeta({
     title: 'Training Calendar: Upcoming SIA Courses',
-    description: 'View all upcoming 3Sixty Protect training dates. Filter SIA Door Supervision and Close Protection courses by type, see locations, prices and availability, and book online.',
+    description: 'Upcoming SIA Door Supervision, Close Protection and security course dates. Compare locations, prices and spaces left, then book your place online.',
     path: '/calendar',
   }),
 };

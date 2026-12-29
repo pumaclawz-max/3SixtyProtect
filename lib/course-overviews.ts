@@ -66,9 +66,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Confidence handling incidents and emergencies on site',
     ],
     seo: {
-      title: 'SIA Security Officer Training (Level 2)',
+      title: 'SIA Security Officer Course London',
       description:
-        'Level 2 Award for Security Officers in the Private Security Industry (RQF). The licence-linked qualification for manned guarding roles. Training in London and nationwide.',
+        'Level 2 Award for Security Officers (RQF). The licence-linked qualification for manned guarding roles. Training in London and nationwide.',
     },
   },
   {
@@ -106,9 +106,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A clear understanding of your legal duties when monitoring the public',
     ],
     seo: {
-      title: 'SIA CCTV Operator Training (Level 2, Public Space Surveillance)',
+      title: 'SIA CCTV Operator Course London',
       description:
-        'Level 2 Award for CCTV Operators (Public Space Surveillance) (RQF). The licence-linked qualification for control room and surveillance roles.',
+        'Level 2 Award for CCTV Operators, Public Space Surveillance (RQF). The licence-linked qualification for control room and surveillance roles.',
     },
   },
   {
@@ -146,9 +146,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Readiness for work with travelling and overseas principals',
     ],
     seo: {
-      title: 'Close Protection (International) Training (Level 3)',
+      title: 'International Close Protection Course',
       description:
-        'Level 3 Certificate for Close Protection Operatives (International) (RQF). Close protection training for operatives working on overseas and cross-border assignments.',
+        'Level 3 Certificate for Close Protection Operatives, International (RQF). Training for overseas and cross-border protection assignments.',
     },
   },
 
@@ -185,9 +185,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Renewed confidence handling incidents on the door',
     ],
     seo: {
-      title: 'SIA Door Supervisor Refresher Training (Level 2)',
+      title: 'SIA Door Supervisor Refresher London',
       description:
-        'Level 2 Award for Door Supervisors in the Private Security Industry (Refresher) (RQF). Top-up training for door supervisors renewing an SIA licence.',
+        'Level 2 Door Supervisor Refresher (RQF). Top-up training in London for door supervisors renewing an SIA licence. Check dates or ask a question.',
     },
   },
   {
@@ -222,9 +222,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Renewed confidence responding to incidents on site',
     ],
     seo: {
-      title: 'SIA Security Officer Refresher Training (Level 2)',
+      title: 'SIA Security Officer Refresher London',
       description:
-        'Level 2 Award for Security Officers in the Private Security Industry (Refresher) (RQF). Top-up training for security officers renewing an SIA licence.',
+        'Level 2 Security Officer Refresher (RQF). Top-up training in London for security officers renewing an SIA licence. Check dates or ask a question.',
     },
   },
   {
@@ -259,9 +259,9 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Renewed operational confidence ahead of your next assignment',
     ],
     seo: {
-      title: 'SIA Close Protection Refresher Training (Level 2)',
+      title: 'SIA Close Protection Refresher London',
       description:
-        'Level 2 Award for Close Protection Operatives in the Private Security Industry (Refresher) (RQF). Top-up training for CPOs renewing an SIA licence.',
+        'Level 2 Close Protection Refresher (RQF). Top-up training in London for CPOs renewing an SIA licence. Check dates or ask a question.',
     },
   },
 
@@ -300,7 +300,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A safer approach to managing difficult behaviour',
     ],
     seo: {
-      title: 'Conflict Management Training (Level 2)',
+      title: 'Conflict Management Course London',
       description:
         'Level 2 Award in Conflict Management (RQF). Practical de-escalation and conflict resolution training for frontline and customer-facing staff.',
     },
@@ -338,7 +338,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Knowledge that supports crime and antisocial behaviour prevention',
     ],
     seo: {
-      title: 'Behavioural Analysis Training for Events (Level 2)',
+      title: 'Behavioural Analysis Course for Events',
       description:
         'Level 2 Award in Behavioural Analysis of Events, Individual and Crowds (RQF). Understand crowd behaviour and recognise risks at public events.',
     },
@@ -377,7 +377,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A stronger profile for event and festival work',
     ],
     seo: {
-      title: 'Securing and Monitoring Public Events Training (Level 2)',
+      title: 'Public Event Security Course London',
       description:
         'Level 2 Award in Securing and Monitoring Public Events (RQF). Event security training for festivals, concerts, sport and public gatherings.',
     },
@@ -416,7 +416,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A stronger profile for stadium, arena and theatre work',
     ],
     seo: {
-      title: 'Venue Security Operations Training (Level 2)',
+      title: 'Venue Security Operations Course London',
       description:
         'Level 2 Award in Venue Security Operations (RQF). Training for security staff working stadiums, arenas, theatres and other fixed venues.',
     },
@@ -455,7 +455,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Better quality incident reporting and records',
     ],
     seo: {
-      title: 'Responding to Security and Safety Incidents Training (Level 2)',
+      title: 'Security & Safety Incident Response Course',
       description:
         'Level 2 Award in Responding to Security and Safety Incidents (RQF). Incident response training for security, venue and frontline staff.',
     },
@@ -493,7 +493,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A more rounded professional profile',
     ],
     seo: {
-      title: 'Principles of Customer Service Training (Level 2)',
+      title: 'Customer Service Course for Security Staff',
       description:
         'Level 2 Award in Principles of Customer Service (RQF). Customer service training for security, front of house and frontline staff.',
     },
@@ -532,7 +532,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Confidence meeting your duties as a licence holder',
     ],
     seo: {
-      title: 'Personal Licence Holder Training (Level 2)',
+      title: 'Personal Licence Holder Course London',
       description:
         'Level 2 Award for Personal Licence Holders (RQF). The qualification behind a personal licence application for selling alcohol.',
     },
@@ -573,7 +573,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'The usual prerequisite for specialist trainer awards',
     ],
     seo: {
-      title: 'Level 3 Award in Education and Training (AET)',
+      title: 'Level 3 Education & Training (AET) Course',
       description:
         'Level 3 Award in Education and Training (RQF). The standard entry qualification for teaching and training adults, and the first step into instructing.',
     },
@@ -611,7 +611,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A route into training work within the industry',
     ],
     seo: {
-      title: 'Physical Intervention Trainer Course (Level 3)',
+      title: 'Physical Intervention Trainer Course',
       description:
         'Level 3 Award for Deliverers of Physical Intervention Training in the Private Security Industry (RQF). Train to deliver PI training to security staff.',
     },
@@ -649,7 +649,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A specialist route into training within the CP sector',
     ],
     seo: {
-      title: 'Close Protection Physical Intervention Trainer Course (Level 3)',
+      title: 'Close Protection PI Trainer Course',
       description:
         'Level 3 Award for Deliverers of Physical Intervention Training for Close Protection Operatives (RQF). Train to deliver PI training to CPOs.',
     },
@@ -687,7 +687,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A route into training work across several sectors',
     ],
     seo: {
-      title: 'Conflict Management Trainer Course (Level 3)',
+      title: 'Conflict Management Trainer Course',
       description:
         'Level 3 Award in the Delivery of Conflict Management Training (RQF). Train to deliver conflict management training to security and frontline staff.',
     },
@@ -729,7 +729,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'A qualification many security and event roles expect',
     ],
     seo: {
-      title: 'Emergency First Aid at Work Training (Level 3, EFAW)',
+      title: 'Emergency First Aid at Work Course London',
       description:
         'Level 3 Award in Emergency First Aid at Work (RQF). Practical emergency first aid training for workplace first aiders and security staff.',
     },
@@ -769,7 +769,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Fuller cover than the emergency first aid award provides',
     ],
     seo: {
-      title: 'First Aid at Work Training (Level 3, FAW)',
+      title: 'First Aid at Work Course London (FAW)',
       description:
         'Level 3 Award in First Aid at Work (RQF). The fuller workplace first aid qualification, covering a wide range of injuries and medical conditions.',
     },
@@ -808,7 +808,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'The skills that make the biggest difference before help arrives',
     ],
     seo: {
-      title: 'Basic Life Support Training, Adults and Children (Level 2)',
+      title: 'Basic Life Support Course London',
       description:
         'Level 2 in Basic Life Support (Adults and Children) (RQF). CPR, defibrillator and choking training for adults and children.',
     },
