@@ -10,13 +10,13 @@ import { CtaBand } from '@/components/CtaBand';
 import { SERVICES } from '@/lib/services';
 
 export const metadata: Metadata = {
-  title: 'Private Security Services & SIA Training, London & UK',
+  title: 'Private Security Services London & UK',
   description:
-    'A full-service UK private security company: executive protection, security risk consultancy, technical surveillance, manpower supply and private investigations, plus accredited SIA training, delivered by working operators.',
+    'Executive protection, risk consultancy, technical surveillance, security officers and private investigations, plus SIA training. London-based, UK-wide.',
   alternates: { canonical: '/services' },
   ...socialMeta({
-    title: 'Private Security Services & SIA Training, London & UK',
-    description: 'A full-service UK private security company: executive protection, security risk consultancy, technical surveillance, manpower supply and private investigations, plus accredited SIA training, delivered by working operators.',
+    title: 'Private Security Services London & UK',
+    description: 'Executive protection, risk consultancy, technical surveillance, security officers and private investigations, plus SIA training. London-based, UK-wide.',
     path: '/services',
   }),
 };

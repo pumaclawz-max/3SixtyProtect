@@ -138,7 +138,8 @@ export function courseSchema(opts: {
   courses: Course[];
 }) {
   const live = opts.courses.filter((c) => c.status === 'published' || c.status === 'fully_booked');
-  const cheapest = live.reduce<Course | undefined>(
+  const bookable = live.filter((c) => c.status === 'published' && c.available_spaces > 0);
+  const cheapest = bookable.reduce<Course | undefined>(
     (min, c) => (!min || c.price < min.price ? c : min),
     undefined,
   );

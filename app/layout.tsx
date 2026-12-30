@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     // Lead with what people search for; brand last. ~60 chars max.
-    default: 'SIA Training & Private Security Services London | 3Sixty Protect',
+    default: 'SIA Training & Private Security London | 3Sixty Protect',
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,

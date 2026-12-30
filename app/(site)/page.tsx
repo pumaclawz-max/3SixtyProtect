@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { socialMeta } from '@/lib/seo';
 import {
   ArrowRight,
   ShieldCheck,
@@ -11,7 +12,6 @@ import {
   GraduationCap,
   CalendarCheck,
   ClipboardCheck,
-  Quote,
   Check,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -27,8 +27,17 @@ import { COURSE_TYPE_META } from '@/lib/constants';
 
 // The canonical lives here, not in the root layout: a layout-level canonical is
 // inherited by every page that doesn't set its own (404s, /book/success, admin).
+const HOME_DESCRIPTION =
+  'SIA Door Supervisor and Close Protection courses in London E14, plus executive protection, security officers, surveillance and investigations across the UK.';
+
 export const metadata: Metadata = {
+  description: HOME_DESCRIPTION,
   alternates: { canonical: '/' },
+  ...socialMeta({
+    title: 'SIA Training & Private Security London',
+    description: HOME_DESCRIPTION,
+    path: '/',
+  }),
 };
 
 export default async function HomePage() {
@@ -260,7 +269,7 @@ export default async function HomePage() {
 
       {/* ───────────────── Trust section ───────────────── */}
       <section className="section bg-ink-950 text-white">
-        <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+        <div className="container">
           <div>
             <SectionHeading
               dark
@@ -268,7 +277,7 @@ export default async function HomePage() {
               title="A name you can build a career on"
               description="From your first day in training to your licence application, we’re focused on standards, safety and your success."
             />
-            <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
               {trustPoints.map((point) => (
                 <div key={point.title} className="flex gap-3">
                   <point.icon className="mt-0.5 h-5 w-5 shrink-0 text-white" />
@@ -280,29 +289,6 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-
-          <Reveal delay={120}>
-            <figure className="relative border border-white/20 p-6 md:p-8">
-              <Quote className="h-9 w-9 text-white/70" />
-              <blockquote className="mt-4 text-pretty text-xl font-medium leading-relaxed text-ink-100">
-                “The training was practical, professional and genuinely prepared me
-                for the job. I passed, got my licence, and was working within weeks.”
-              </blockquote>
-              <figcaption className="mt-6 flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center border border-white/40 font-heading font-bold text-white">
-                  RM
-                </div>
-                <div>
-                  <p className="font-semibold text-white">Recent graduate</p>
-                  <div className="mt-1 flex items-center gap-1">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <span key={i} className="h-3 w-3 bg-white" />
-                    ))}
-                  </div>
-                </div>
-              </figcaption>
-            </figure>
-          </Reveal>
         </div>
       </section>
 

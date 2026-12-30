@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // A lastModified that changes on every request teaches Google to ignore it.
   // Bump CONTENT_UPDATED when page copy changes; the calendar/booking pages
   // carry live course dates so they report today.
-  const CONTENT_UPDATED = new Date('2026-11-12');
+  const CONTENT_UPDATED = new Date('2026-12-29');
   const today = new Date();
   const live = new Set(['/', '/calendar', '/book', '/door-supervision', '/close-protection']);
   return routes.map((r) => ({

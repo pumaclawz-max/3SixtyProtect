@@ -14,11 +14,11 @@ import { courseTypeLabel } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Contact Us: SIA Training Centre, London E14',
   description:
-    'Get in touch with 3Sixty Protect about SIA Door Supervision and Close Protection training. Call, email or send an enquiry and our team will be happy to help.',
+    'Contact 3Sixty Protect about SIA training or security services. Call 020 3989 7024, email us or send an enquiry. Training centre: Tiller Road, London E14.',
   alternates: { canonical: '/contact' },
   ...socialMeta({
     title: 'Contact Us: SIA Training Centre, London E14',
-    description: 'Get in touch with 3Sixty Protect about SIA Door Supervision and Close Protection training. Call, email or send an enquiry and our team will be happy to help.',
+    description: 'Contact 3Sixty Protect about SIA training or security services. Call 020 3989 7024, email us or send an enquiry. Training centre: Tiller Road, London E14.',
     path: '/contact',
   }),
 };
