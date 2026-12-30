@@ -8,6 +8,31 @@ const nextConfig = {
     },
   },
   poweredByHeader: false,
+  // Addresses from the previous website. Google and the Google Business Profile
+  // still send people to them. First match wins, so refreshers come before the
+  // full close protection course.
+  async redirects() {
+    const moved = [
+      ['/book-online', '/book'],
+      ['/service-page/:slug(.*(?:top-up|refresher).*)', '/courses/close-protection-refresher'],
+      ['/service-page/:slug(.*close-protection.*)', '/close-protection'],
+      ['/service-page/:slug(.*cctv.*)', '/courses/cctv-operator'],
+      ['/service-page/:slug*', '/calendar'],
+      ['/product-page/:slug(.*cctv.*)', '/courses/cctv-operator'],
+      ['/product-page/:slug*', '/calendar'],
+      ['/category/:slug*', '/calendar'],
+      ['/sia-security-courses', '/calendar'],
+      ['/vip-protection-services', '/services/executive-protection'],
+      ['/security-risk-management', '/services/security-risk-management-consultancy'],
+      ['/private-investigations-services', '/services/private-investigations'],
+      ['/technology', '/services'],
+      ['/about-3', '/'],
+      ['/providers/:slug*', '/'],
+      ['/work-with-us', '/contact'],
+      ['/privacy-notice', '/privacy-policy'],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     const security = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
