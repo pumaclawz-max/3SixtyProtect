@@ -256,7 +256,7 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
       'Employers keeping a close protection team licensed',
     ],
     covered: [
-      'Door Supervisor refresher training',
+      'Door Supervisor refresher unit, one of the three units in this course',
       'Physical intervention refresher training',
       'Physical intervention specific to close protection',
       'Counter-terrorism awareness',
@@ -273,12 +273,12 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
         'Your current or recently expired SIA close protection licence',
         'A Level 3 First Aid at Work certificate, or accepted equivalent, with at least 12 months left to run',
         'Valid photo ID and proof of address',
-        'ACT Awareness and ACT Security e-learning certificates, both completed within the last three months',
+        'ACT Awareness and ACT Security e-learning certificates, both completed within the last year (we strongly recommend the last three months)',
         'Clothing and footwear suitable for practical training',
       ],
       included: [
         'Three days of instructor-led training',
-        'Door Supervisor refresher training',
+        'Door Supervisor refresher unit, one of the three units in this course',
         'Physical intervention refresher training',
         'Close protection physical intervention training',
         'Counter-terrorism awareness',
@@ -301,6 +301,10 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
         {
           q: 'When should I take it?',
           a: 'You can apply to renew up to four months before your licence expires, and any time left is added to the new one. Book early enough to have your result before you apply.',
+        },
+        {
+          q: 'Do I also get a Door Supervisor refresher qualification?',
+          a: 'No. Door Supervisor refresher content is one of the three units in this course, not a separate qualification. You finish with the close protection refresher qualification.',
         },
         {
           q: 'Which first aid certificate do I need?',
