@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, GraduationCap, ListChecks, Users } from 'lucide-react';
+import { ArrowRight, BadgeCheck, CalendarDays, ClipboardList, GraduationCap, ListChecks, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { CheckList } from '@/components/ui/CheckList';
@@ -11,9 +11,9 @@ import type { Course } from '@/lib/types';
 
 /**
  * Overview page for a course type without its own bespoke landing page.
- * Deliberately lighter than CoursePageTemplate: no duration, entry
- * requirements or assessment sections, because those facts vary by awarding
- * body and aren't confirmed. Dates and prices come from the courses table.
+ * Deliberately lighter than CoursePageTemplate: entry requirements, fee
+ * contents and FAQs only show for courses with a confirmed `booking` block.
+ * Dates and prices come from the courses table.
  */
 export function CourseOverviewTemplate({
   overview,
@@ -27,6 +27,10 @@ export function CourseOverviewTemplate({
   typeShortLabel: string;
   courses: Course[];
 }) {
+  const { booking } = overview;
+  // Section numbers shift by one after the optional "Before you book" section.
+  const n = (i: number) => String(booking ? i + 1 : i).padStart(2, '0');
+
   return (
     <>
       <PageHeader
@@ -122,11 +126,44 @@ export function CourseOverviewTemplate({
         </div>
       </section>
 
+      {/* ── Before you book (confirmed courses only) ── */}
+      {booking && (
+        <section className="section bg-ink-50">
+          <div className="container">
+            <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-400">
+              03 / Before You Book
+            </p>
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <Reveal className="flex h-full flex-col border border-ink-950 bg-background p-7">
+                <div className="flex h-12 w-12 items-center justify-center border border-ink-950 text-ink-950">
+                  <ClipboardList className="h-6 w-6" strokeWidth={1.75} />
+                </div>
+                <h2 className="mt-5 font-heading text-xl font-bold uppercase tracking-tight text-ink-900">
+                  What you need to bring
+                </h2>
+                <CheckList className="mt-5" items={booking.bring} />
+              </Reveal>
+
+              <Reveal delay={70} className="flex h-full flex-col border border-ink-950 bg-background p-7">
+                <div className="flex h-12 w-12 items-center justify-center border border-ink-950 text-ink-950">
+                  <BadgeCheck className="h-6 w-6" strokeWidth={1.75} />
+                </div>
+                <h2 className="mt-5 font-heading text-xl font-bold uppercase tracking-tight text-ink-900">
+                  What the price includes
+                </h2>
+                <CheckList className="mt-5" items={booking.included} />
+                <p className="mt-6 border-t border-ink-200 pt-5 text-ink-600">{booking.notIncluded}</p>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── Outcomes ── */}
       <section className="section">
         <div className="container">
           <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-400">
-            03 / Outcomes
+            {n(3)} / Outcomes
           </p>
           <div className="mt-6">
             <SectionHeading
@@ -143,7 +180,7 @@ export function CourseOverviewTemplate({
       <section className="section bg-ink-50">
         <div className="container">
           <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-400">
-            04 / Dates &amp; Locations
+            {n(4)} / Dates &amp; Locations
           </p>
           {courses.length > 0 ? (
             <>
@@ -193,6 +230,28 @@ export function CourseOverviewTemplate({
           )}
         </div>
       </section>
+
+      {/* ── FAQs (confirmed courses only) ── */}
+      {booking && (
+        <section className="section">
+          <div className="container">
+            <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-ink-400">
+              {n(5)} / Questions
+            </p>
+            <div className="mt-6">
+              <SectionHeading title="Common questions" className="max-w-xl" />
+              <dl className="mt-10 grid gap-x-12 gap-y-9 lg:grid-cols-2">
+                {booking.faqs.map((f) => (
+                  <div key={f.q} className="border-t border-ink-950 pt-5">
+                    <dt className="text-lg font-semibold leading-snug text-ink-900">{f.q}</dt>
+                    <dd className="mt-3 leading-relaxed text-ink-600">{f.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+      )}
 
       <CtaBand
         eyebrow="Enquire Today"

@@ -8,6 +8,9 @@
 // awarding body and intake, and nothing here should state a fact that
 // hasn't been confirmed. Live dates, locations and prices come from
 // the courses table instead, so the pages stay accurate on their own.
+//
+// The optional `booking` block is the exception: add it only once the
+// owner has confirmed the entry requirements and what the fee covers.
 // ─────────────────────────────────────────────────────────────
 
 export interface CourseOverview {
@@ -26,6 +29,14 @@ export interface CourseOverview {
   whoFor: string[];
   covered: string[];
   outcomes: string[];
+  /** Owner-confirmed facts for people ready to book. Adds two sections to the page. */
+  booking?: {
+    bring: string[];
+    included: string[];
+    /** What the fee doesn't cover. */
+    notIncluded: string;
+    faqs: { q: string; a: string }[];
+  };
   seo: { title: string; description: string };
 }
 
@@ -233,35 +244,74 @@ export const COURSE_OVERVIEWS: CourseOverview[] = [
     level: 'Level 2 Award',
     heroImage: '/images/CPTRAINING.png',
     summary:
-      'Top-up training for close protection operatives renewing an SIA licence, revisiting the skills the role depends on.',
+      'The three-day refresher that close protection operatives need to renew an SIA licence, taught in person at our London E14 training centre.',
     whatIs: [
-      'Close protection is a perishable skill set. Drills degrade, planning habits slip, and operatives who have spent time on other work benefit from getting hands back on the practical side before their next assignment.',
-      'This refresher is taken by CP licence holders when renewing. It revisits threat assessment, planning and team drills, and brings you up to date with where current practice and requirements sit.',
+      'Since 1 April 2026, you need this refresher qualification to renew an SIA close protection licence. It sits alongside the full close protection qualification you already hold, and it applies even if you took the older top-up training.',
+      'Over three days you will refresh your physical intervention skills, including techniques specific to close protection, and bring your counter-terrorism awareness up to date. You are assessed during the course through multiple-choice exams and practical assessments.',
     ],
     whoFor: [
-      'Close protection operatives renewing an SIA licence',
-      'CPOs returning to protective work after other roles',
-      'Operatives wanting to sharpen team drills',
-      'Teams keeping their training current between contracts',
+      'Close protection licence holders who are due to renew',
+      'Operatives whose licence expired within the last three years',
+      'CPOs who took the top-up training and now need the refresher',
+      'Employers keeping a close protection team licensed',
     ],
     covered: [
-      'Current legislation and operating requirements',
-      'Threat and risk assessment',
-      'Operational planning and reconnaissance',
-      'Team drills and formations',
-      'Secure transport and route awareness',
-      'Incident response and emergency procedures',
+      'Door Supervisor refresher training',
+      'Physical intervention refresher training',
+      'Physical intervention specific to close protection',
+      'Counter-terrorism awareness',
+      'Multiple-choice exams and practical assessments',
     ],
     outcomes: [
-      'Refreshed close protection skills and drills',
-      'An up to date understanding of current requirements',
-      'The training element needed when renewing your licence',
-      'Renewed operational confidence ahead of your next assignment',
+      'The refresher qualification you need to renew your licence',
+      'Refreshed physical intervention skills',
+      'Up to date counter-terrorism awareness',
+      'Renewed confidence ahead of your next assignment',
     ],
+    booking: {
+      bring: [
+        'Your current or recently expired SIA close protection licence',
+        'A Level 3 First Aid at Work certificate, or accepted equivalent, with at least 12 months left to run',
+        'Valid photo ID and proof of address',
+        'ACT Awareness and ACT Security e-learning certificates, both completed within the last three months',
+        'Clothing and footwear suitable for practical training',
+      ],
+      included: [
+        'Three days of instructor-led training',
+        'Door Supervisor refresher training',
+        'Physical intervention refresher training',
+        'Close protection physical intervention training',
+        'Counter-terrorism awareness',
+        'Multiple-choice exams and practical assessments',
+      ],
+      notIncluded: 'First aid training and the SIA licence fee are separate.',
+      faqs: [
+        {
+          q: 'Do I need the refresher to renew my close protection licence?',
+          a: 'Yes. Since 1 April 2026 the SIA has required it for every close protection renewal, as well as the full close protection qualification you already hold.',
+        },
+        {
+          q: 'I have already done the top-up training. Do I still need this?',
+          a: 'Yes. The refresher is a separate qualification, so you need it to renew even if you have done the top-up.',
+        },
+        {
+          q: 'My licence has expired. Can I still take the refresher?',
+          a: 'Yes, if you held a close protection licence within the last three years. You will need to apply to the SIA for a new licence rather than renew the old one. If it has been longer than three years, contact us before you book.',
+        },
+        {
+          q: 'When should I take it?',
+          a: 'You can apply to renew up to four months before your licence expires, and any time left is added to the new one. Book early enough to have your result before you apply.',
+        },
+        {
+          q: 'Which first aid certificate do I need?',
+          a: 'A Level 3 First Aid at Work certificate, or accepted equivalent, with at least 12 months left to run. You need it before the course starts. The one-day Emergency First Aid at Work course is not enough for close protection.',
+        },
+      ],
+    },
     seo: {
-      title: 'SIA Close Protection Refresher London',
+      title: 'SIA Close Protection Refresher Course London',
       description:
-        'Level 2 Close Protection Refresher (RQF). Top-up training in London for CPOs renewing an SIA licence. Check dates or ask a question.',
+        'Three-day SIA close protection refresher in London E14, required to renew your licence since April 2026. See dates, price and what to bring, then book.',
     },
   },
 
