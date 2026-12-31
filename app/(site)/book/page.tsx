@@ -22,11 +22,13 @@ export const metadata: Metadata = {
 
 export default async function BookPage(
   props: {
-    searchParams: Promise<{ course?: string; canceled?: string }>;
+    searchParams: Promise<{ course?: string; type?: string; canceled?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
   const courses = await getPublicCourses();
+  // ?type=door-supervision → door_supervision, same as the calendar.
+  const requestedType = String(searchParams.type ?? '').toLowerCase().replace(/-/g, '_');
   const paymentEnabled = isStripeEnabled();
   const methods = paymentMethodsLabel();
   const assurances = [
@@ -64,8 +66,11 @@ export default async function BookPage(
           ) : null}
           {courses.length > 0 ? (
             <BookingForm
+              // Start afresh when a link changes which course is asked for.
+              key={`${searchParams.course ?? ''}|${requestedType}`}
               courses={courses}
               initialCourseId={searchParams.course}
+              initialType={requestedType}
               paymentEnabled={paymentEnabled}
               paymentMethods={methods}
             />

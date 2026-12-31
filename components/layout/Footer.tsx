@@ -67,7 +67,7 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Button href="/book">Book a Course</Button>
-            <Button href="/calendar" variant="outline-light">
+            <Button href="/calendar" variant="outline">
               View Calendar <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

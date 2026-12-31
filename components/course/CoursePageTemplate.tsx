@@ -38,6 +38,7 @@ export function CoursePageTemplate({
   const HeroIcon = isCP ? UserRoundCheck : ShieldCheck;
   const meta = COURSE_TYPE_META[content.type];
   const nextCourse = courses[0];
+  const bookHref = courses.length > 0 ? `/book?type=${meta.slug}` : '/book';
   const hasHeroImage = Boolean(content.heroImage);
 
   return (
@@ -109,7 +110,7 @@ export function CoursePageTemplate({
               </Reveal>
               <Reveal delay={180}>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Button href="/book" variant={hasHeroImage ? 'light' : 'primary'} size="lg">
+                  <Button href={bookHref} variant={hasHeroImage ? 'light' : 'primary'} size="lg">
                     Book a Course
                     <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -208,7 +209,7 @@ export function CoursePageTemplate({
                   ))}
                 </ul>
                 <div className="p-7">
-                  <Button href="/book" className="w-full">
+                  <Button href={bookHref} className="w-full">
                     Book your place
                     <ArrowRight className="h-4 w-4" />
                   </Button>
@@ -323,7 +324,7 @@ export function CoursePageTemplate({
                 titleClassName="lg:text-[3.25rem] lg:leading-[1.05] xl:text-[3.75rem]"
               />
             </div>
-            <Button href="/book" className="mt-8">
+            <Button href={bookHref} className="mt-8">
               Start your security career
               <ArrowRight className="h-4 w-4" />
             </Button>
@@ -426,7 +427,7 @@ export function CoursePageTemplate({
         title={`Ready to start your ${meta.shortLabel} training?`}
         description="Book your place online or get in touch with our team, we’re happy to answer any questions before you enrol."
         primaryLabel="Book a Course"
-        primaryHref="/book"
+        primaryHref={bookHref}
         secondaryLabel="Ask a Question"
         secondaryHref={`/contact?course=${meta.slug}#enquiry`}
       />

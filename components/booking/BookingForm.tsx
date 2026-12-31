@@ -43,11 +43,14 @@ function SubmitButton({ label }: { label: string }) {
 export function BookingForm({
   courses,
   initialCourseId,
+  initialType,
   paymentEnabled = false,
   paymentMethods = 'card',
 }: {
   courses: Course[];
   initialCourseId?: string;
+  /** Course type key: lists only that course's dates until the customer asks for all. */
+  initialType?: string;
   paymentEnabled?: boolean;
   /** e.g. "card, Apple Pay, Google Pay or Klarna" */
   paymentMethods?: string;
@@ -68,6 +71,10 @@ export function BookingForm({
       : '',
   );
 
+  const [onlyType, setOnlyType] = useState(
+    !selectedId && initialType && courses.some((c) => c.course_type === initialType) ? initialType : '',
+  );
+
   const selected = useMemo(
     () => courses.find((c) => c.id === selectedId) ?? null,
     [courses, selectedId],
@@ -83,6 +90,7 @@ export function BookingForm({
   const grouped = useMemo(() => {
     const groups = new Map<string, { label: string; sort: number; courses: Course[] }>();
     for (const c of courses) {
+      if (onlyType && c.course_type !== onlyType) continue;
       const g = groups.get(c.course_type) ?? {
         label: c.type_label ?? courseTypeLabel(c.course_type),
         sort: c.type_sort ?? 100,
@@ -94,7 +102,7 @@ export function BookingForm({
     return Array.from(groups.entries())
       .map(([key, g]) => ({ key, ...g }))
       .sort((a, b) => a.sort - b.sort || a.label.localeCompare(b.label));
-  }, [courses]);
+  }, [courses, onlyType]);
 
   if (state.status === 'success') {
     return <BookingConfirmation state={state} />;
@@ -139,6 +147,18 @@ export function BookingForm({
                   ))}
                 </Select>
               </Field>
+              {onlyType && grouped[0] ? (
+                <p className="mt-3 text-sm text-ink-600">
+                  Showing dates for {grouped[0].label}.{' '}
+                  <button
+                    type="button"
+                    onClick={() => setOnlyType('')}
+                    className="font-semibold text-ink-950 underline underline-offset-4 hover:no-underline"
+                  >
+                    Show all courses
+                  </button>
+                </p>
+              ) : null}
               {addon ? (
                 <label htmlFor="addon_course_id" className="mt-4 flex items-start gap-3 border border-ink-950 px-4 py-3 text-sm text-ink-800">
                   <input

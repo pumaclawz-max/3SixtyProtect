@@ -28,6 +28,9 @@ export function CourseOverviewTemplate({
   courses: Course[];
 }) {
   const { booking } = overview;
+  const hasDates = courses.length > 0;
+  const enquireHref = `/contact?course=${overview.slug}#enquiry`;
+  const bookHref = `/book?type=${overview.key.replace(/_/g, '-')}`;
   // Section numbers shift by one after the optional "Before you book" section.
   const n = (i: number) => String(booking ? i + 1 : i).padStart(2, '0');
 
@@ -42,11 +45,14 @@ export function CourseOverviewTemplate({
         compact
       >
         <div className="flex flex-wrap gap-3">
-          <Button href="/book" variant="light">
-            Book this course
-          </Button>
-          <Button href={`/contact?course=${overview.slug}#enquiry`} variant="outline-light">
-            Ask a question
+          {/* Nothing to book without a date, so the main button becomes the enquiry. */}
+          {hasDates && (
+            <Button href={bookHref} variant="light">
+              Book this course
+            </Button>
+          )}
+          <Button href={enquireHref} variant={hasDates ? 'outline-light' : 'light'}>
+            {hasDates ? 'Ask a question' : 'Enquire about dates'}
           </Button>
         </div>
       </PageHeader>
@@ -256,9 +262,13 @@ export function CourseOverviewTemplate({
       <CtaBand
         eyebrow="Enquire Today"
         title={`Ready to start your ${typeShortLabel} training?`}
-        description="Book online or get in touch with our team, we're happy to answer any questions before you enrol."
-        primaryLabel="Book a Course"
-        primaryHref="/book"
+        description={
+          hasDates
+            ? "Book online or get in touch with our team, we're happy to answer any questions before you enrol."
+            : "Get in touch with our team, we're happy to talk through dates and answer any questions."
+        }
+        primaryLabel={hasDates ? 'Book this course' : 'View all dates'}
+        primaryHref={hasDates ? bookHref : '/calendar'}
         secondaryLabel="Ask a Question"
         secondaryHref={`/contact?course=${overview.slug}#enquiry`}
       />
